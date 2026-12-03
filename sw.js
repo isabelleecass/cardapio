@@ -13,8 +13,6 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // O Hablemos tem o próprio service worker
-  if (url.pathname.includes('/hablemos/')) return;
   // Páginas: rede primeiro, cache se offline
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); } return r; })
