@@ -36,7 +36,7 @@ header{padding:16px 20px 12px}
 .brand{display:flex;align-items:center;gap:8px;font:700 21px/1 'Baloo 2',sans-serif;color:var(--red)}
 .brand i{width:34px;height:28px;display:block}
 .stepn{font-size:13px;color:var(--mut);white-space:nowrap}
-.bar{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
 .bar i{height:6px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--red)}
 main{flex:1;overflow-y:auto;padding:14px 20px 28px}
 h1{font:700 31px/1.08 'Baloo 2',sans-serif;margin:0 0 6px;text-wrap:balance}
@@ -198,16 +198,31 @@ header .stepn{margin-top:10px}
 .pin{width:84px;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--app);color:var(--ink);font:600 16px Nunito,sans-serif;padding:0 8px;text-align:right}
 .own{color:var(--leaf);font-weight:700}.est{color:var(--mut)}
 .copy{width:100%;min-height:50px;border-radius:16px;border:2px solid var(--leaf);background:var(--app);color:var(--leaf);font-weight:700}
+[hidden]{display:none!important}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--line);background:var(--app);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-radius:14px;font-size:12px;font-weight:700;padding:4px 0}
+.tabbar svg{width:26px;height:26px}
+.tabbar button[aria-current=page]{color:var(--red);background:var(--soft)}
+.hello{color:var(--mut);font-weight:700;font-size:15px;margin:0 0 2px}
+.qcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border:0;border-radius:18px;padding:12px 14px;margin-top:10px;min-height:60px;font-size:15px}
+.qcard b{display:block;font:700 17px/1.2 'Baloo 2',sans-serif}.qcard small{color:var(--mut)}.qcard .go{margin-left:auto;color:var(--leaf);font-weight:700;font-size:14px;flex:none}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--soft);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;margin-bottom:12px}
+.danger{margin-top:22px;border-top:2px solid var(--line);padding-top:16px}
+.danger .rc{width:100%;min-height:50px;border-radius:16px;border:2px solid var(--red);background:var(--app);color:var(--red);font-weight:700}
+.confirm{background:light-dark(#fde3dc,#3b231d);border-radius:18px;padding:14px;font-size:15px}
+.confirm div{display:flex;gap:8px;margin-top:12px}.confirm button{flex:1;min-height:48px;border-radius:14px;border:0;font-weight:700}
+.confirm .yes{background:var(--red);color:#fff}.confirm .no{background:var(--app)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="top"><span class="brand"><i id="logo"></i>Cardápio da Semana</span><button class="hb" id="calbtn" type="button" aria-label="Abrir calendário"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Calendário</button></div>
+    <div class="top"><span class="brand"><i id="logo"></i>Cardápio da Semana</span></div>
     <div class="stepn" id="stepn"></div><div class="bar" id="bar"></div>
   </header>
   <main id="main"></main>
-  <footer><button id="back" type="button">Voltar</button><button id="next" type="button">Próximo</button></footer>
+  <footer id="wiz"><button id="back" type="button">Voltar</button><button id="next" type="button">Próximo</button></footer>
+  <nav class="tabbar" id="tabbar" aria-label="Menu principal" hidden></nav>
   <div class="cook" id="cook" hidden></div>
 </div>
 <script>
@@ -313,11 +328,13 @@ const D=[
 {n:'Morango com chocolate',v:'taca',t:10,ap:['micro','fogao'],f:{morango:.3},x:2,e:'chocolate meio amargo',s:['Lave e seque bem os morangos.','Derreta o chocolate no micro-ondas de 30 em 30 segundos.','Mergulhe os morangos e deixe firmar na geladeira.']},
 {n:'Creme de manga',v:'taca',t:10,ap:['liquid'],f:{manga:.5},x:1.5,e:'iogurte natural',s:['Bata a polpa da manga com o iogurte.','Distribua em taças.','Gele por 1 hora.']}
 ];
-const def={step:0,m:'sav',p:3,b:400,ing:['tomate','cebola','cenoura','batata','abobrinha','alface','brocolis','couve','frango','ovos','carne','feijao'],ap:['fogao','forno','airfryer','pressao','liquid'],vez:2,plan:null,tab:'pratos',ct:'leg',fr:['banana','manga','melancia'],ds:null,ret:false,flt:'',home:['arroz','sal','oleo'],ht:'pan',fav:[],chk:[],skip:[],cal:{},cm:null,cd:null,px:{},pe:false};
+const def={step:0,m:'sav',p:3,b:400,ing:['tomate','cebola','cenoura','batata','abobrinha','alface','brocolis','couve','frango','ovos','carne','feijao'],ap:['fogao','forno','airfryer','pressao','liquid'],vez:2,plan:null,tab:'pratos',ct:'leg',fr:['banana','manga','melancia'],ds:null,ret:false,flt:'',home:['arroz','sal','oleo'],ht:'pan',fav:[],chk:[],skip:[],cal:{},cm:null,cd:null,px:{},pe:false,done:false,nav:'hoje'};
 let S=Object.assign({},def);
 try{const x=JSON.parse(localStorage.getItem('cardapio-v2'));if(x&&typeof x==='object')S=Object.assign({},def,x)}catch(e){}
 let onSave=null;const save=()=>{try{localStorage.setItem('cardapio-v2',JSON.stringify(S))}catch(e){}if(onSave)onSave()};
 if(S.tab==='semana')S.tab='cal';
+// versões antigas: quem já tinha chegado ao cardápio (passo 8) já terminou a configuração
+const fixS=()=>{if(S.step>=7){S.done=true;S.step=6}if(S.done&&S.step<6)S.step=6;if(!['pratos','frutas'].includes(S.tab))S.tab='pratos'};fixS();
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let REAL=null;const real=k=>REAL&&REAL[S.m]&&REAL[S.m].itens&&REAL[S.m].itens[k];
 const dtReal=()=>REAL&&REAL.atualizado?new Date(REAL.atualizado).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
@@ -344,7 +361,7 @@ const cands=()=>{const hv=have();return R.map((r,id)=>({r,id})).filter(x=>fits(x
 const dcands=()=>D.map((d,id)=>({d,id})).filter(x=>fits(x.d));
 const main=document.getElementById('main'),next=document.getElementById('next'),back=document.getElementById('back');
 document.getElementById('logo').innerHTML=sv('0 0 44 34',`<path d="M10 24a8 8 0 0 1 3-15 9 9 0 0 1 18 0 8 8 0 0 1 3 15v6H10z" fill="#fff" ${sw}/><path d="M10 25h24M17 25v5M27 25v5" ${sw}/>`);
-const titles=['Mercado','Pessoas','Orçamento','Ingredientes','Em casa','Eletrodomésticos','Resumo','Cardápio'];
+const titles=['Mercado','Pessoas','Orçamento','Ingredientes','Em casa','Eletrodomésticos','Resumo'];
 const house=()=>sv('0 0 64 64',`<path d="M10 30L32 12l22 18v24H10z" fill="#fff" ${sw}/><path d="M6 32L32 10l26 22" fill="none" ${sw}/><rect x="26" y="38" width="12" height="16" rx="2" fill="#e8553e" ${sw}/><rect x="15" y="34" width="8" height="8" rx="1" fill="#bfe3f0" ${sw}/><rect x="41" y="34" width="8" height="8" rx="1" fill="#bfe3f0" ${sw}/>`);
 function vHome(){const groups=[['pan','Despensa'],['leg','Legumes'],['ver','Verduras'],['pro','Proteínas'],['fru','Frutas']];
  const keysOf=g=>g==='pan'?Object.keys(PAN):Object.keys(I).filter(k=>I[k].cat===g);const ks=keysOf(S.ht);
@@ -378,16 +395,17 @@ function vIng(){const ks=Object.keys(I).filter(k=>I[k].cat===S.ct);const n=ks.fi
 function vAp(){return `<h1>Com o que você vai cozinhar?</h1><p class="lead">Só entram receitas e sobremesas que dá pra fazer com o que você tem.</p><div class="grid2">`+
  Object.entries(AP).map(([k,a])=>`<button class="ap" type="button" data-a="${k}" aria-pressed="${S.ap.includes(k)}"><div class="ic">${apIcon(k)}</div><b>${a[0]}</b><span>${a[1]}</span></button>`).join('')+`</div>`+
  (S.ap.length?'':`<div class="warn">Escolha pelo menos um eletrodoméstico.</div>`)}
-function vSummary(){const c=cands(),dc=dcands(),T=calc(c,dc);const ing=S.ing.map(k=>I[k].n);
+function vSummary(){const c=cands(),dc=dcands(),T=calc(c,dc);const ing=S.ing.map(k=>I[k].n);const aj=S.done;
  const row=(n,lbl,val,ic)=>`<button class="srow" type="button" data-go="${n}"><span class="ic">${ic}</span><span><small>${lbl}</small><strong>${val}</strong></span><span class="ed">Editar</span></button>`;
- return `<h1>Confere se está tudo certo</h1><p class="lead">Toque em qualquer item para mudar. Depois de editar, você volta direto pra cá.</p>`+
+ return (aj?`<h1>Ajustes</h1><p class="lead">Toque em um item para mudar. O cardápio, a semana e as compras se atualizam sozinhos.</p>`:`<h1>Confere se está tudo certo</h1><p class="lead">Toque em qualquer item para mudar. Depois de editar, você volta direto pra cá.</p>`)+
  row(0,'Mercado',M[S.m].n+' · Campinas',shop(S.m==='sav'?'#e8553e':'#3f9a5a'))+
  row(1,'Pessoas',pl(S.p,'pessoa','pessoas')+' por refeição',plate())+
  row(2,'Orçamento',brl(S.b)+' por semana',sv('0 0 64 64',`<rect x="8" y="18" width="48" height="32" rx="6" fill="#7fc89a" ${sw}/><circle cx="32" cy="34" r="8" fill="#fff" ${sw}/><path d="M32 30v8" ${sw}/>`))+
  row(3,'Ingredientes · '+S.ing.length,ing.length?ing.slice(0,5).join(', ')+(ing.length>5?' e mais '+(ing.length-5):''):'Nenhum marcado',fruit('manga'))+
  row(4,'Já tenho em casa · '+S.home.length,S.home.length?S.home.slice(0,5).map(nameOf).join(', ')+(S.home.length>5?' e mais '+(S.home.length-5):''):'Nada marcado',house())+
  row(5,'Eletrodomésticos · '+S.ap.length,S.ap.map(a=>AP[a][0]).join(', ')||'Nenhum',apIcon(S.ap[0]||'fogao'))+
- `<div class="preview"><b>${c.length} receitas e ${dc.length} sobremesas</b>dá pra fazer com isso. Um cardápio inicial de 4 pratos fica em torno de ${brl(T.total)}${T.total>S.b?', acima do seu orçamento':', dentro do seu orçamento'}.${T.saved>.005?` O que você tem em casa economiza ${brl(T.saved)}.`:''}</div>`}
+ `<div class="preview"><b>${c.length} receitas e ${dc.length} sobremesas</b>dá pra fazer com isso. ${aj?`O cardápio atual (${pl(S.plan.length,'prato','pratos')}) fica em torno de`:'Um cardápio inicial de 4 pratos fica em torno de'} ${brl(T.total)}${T.total>S.b?', acima do seu orçamento':', dentro do seu orçamento'}.${T.saved>.005?` O que você tem em casa economiza ${brl(T.saved)}.`:''}</div>`+
+ (aj?`<div class="danger">${conf?`<div class="confirm" role="alertdialog" aria-label="Confirmar recomeço"><b>Recomeçar a configuração?</b><br>Você volta ao passo 1 e passa por todos os passos de novo. Suas escolhas atuais aparecem já marcadas, e o calendário, os favoritos e os preços digitados continuam salvos.<div><button class="no" type="button" data-rc="no">Cancelar</button><button class="yes" type="button" data-rc="yes">Sim, recomeçar</button></div></div>`:`<button class="rc" type="button" data-rc="ask">Recomeçar configuração</button>`}</div>`:'')}
 function calc(c,dc){if(!S.plan||S.plan.some(id=>!c.find(x=>x.id===id)))S.plan=c.slice(0,4).map(x=>x.id);
  if(!S.ds||S.ds.some(id=>!dc.find(x=>x.id===id)))S.ds=dc.slice(0,2).map(x=>x.id);
  const aP={},aF={};S.plan.forEach(id=>{for(const[k,q]of Object.entries(R[id].i))aP[k]=(aP[k]||0)+q*S.p*S.vez});
@@ -408,10 +426,12 @@ function card(x,isD){const o=isD?x.d:x.r,on=isD?S.ds.includes(x.id):S.plan.inclu
  ${on&&!isD?`<button class="tog" type="button" data-sw="${x.id}">↻ Trocar</button>`:''}<button class="tog" type="button" data-cook="${isD?'d':'r'}${x.id}">Modo cozinhar</button></div>
  ${!isD&&x.miss.length?`<div class="miss">Fora da sua lista: ${x.miss.map(k=>I[k].n.toLowerCase()).join(', ')}</div>`:''}
  <details><summary>Ver receita para ${pl(S.p,'pessoa','pessoas')}</summary><ul>${ingl}</ul><ol>${o.s.map(s=>`<li>${s}</li>`).join('')}</ol></details></article>`}
-function shopping(T){const all={};for(const a of[T.aP,T.aF])for(const k in a)all[k]=(all[k]||0)+a[k];const f=M[S.m].f;
+function shopRows(T){const all={};for(const a of[T.aP,T.aF])for(const k in a)all[k]=(all[k]||0)+a[k];const f=M[S.m].f;
  const rows=[];['leg','ver','pro','fru'].forEach(cat=>Object.keys(all).filter(k=>I[k].cat===cat&&!S.home.includes(k)).forEach(k=>rows.push({k,g:CAT[cat],n:I[k].n,q:qtxt(k,all[k]),v:cost(k,all[k]),c:I[k].c})));
  Object.keys(PAN).filter(k=>!S.home.includes(k)).forEach(k=>rows.push({k,g:'Despensa',n:PAN[k][0],q:'',v:PAN[k][1]*S.p*f}));
  if(T.extra)rows.push({k:'extra',g:'Despensa',n:'Para as sobremesas',q:[...new Set(S.ds.map(id=>D[id].e))].join('; '),v:T.extra});
+ rows.all=all;return rows}
+function shopping(T){const rows=shopRows(T),all=rows.all,f=M[S.m].f;
  const home=Object.keys(all).filter(k=>S.home.includes(k)).map(k=>({n:I[k].n,c:I[k].c,v:cost(k,all[k])})).concat(Object.keys(PAN).filter(k=>S.home.includes(k)).map(k=>({n:PAN[k][0],v:PAN[k][1]*S.p*f})));
  const done=rows.filter(r=>S.chk.includes(r.k)),todo=rows.filter(r=>!S.chk.includes(r.k));const left=todo.reduce((t,r)=>t+r.v,0);
  const ck=r=>{const on=S.chk.includes(r.k);return `<button class="ck" type="button" data-ck="${r.k}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span><span class="nm">${r.c?`<span class="dot" style="background:${r.c}"></span>`:''}${r.n} ${r.q?`<em>${r.q}</em>`:''}</span><b>${brl(r.v)}</b></button>`};
@@ -492,15 +512,31 @@ function prices(){const ks=[...new Set(Object.keys(I).filter(k=>I[k].cat!=='fru'
  <p class="note" style="margin-top:0">Digite o preço que você viu na gôndola, no site ou no encarte. O app guarda e usa nas contas. ${nReal(S.m)?`Os marcados “site” vêm do site do ${M[S.m].n} (${REAL[S.m].loja}), atualizados toda semana. `:S.m==='dom'&&nReal('sav')?`Sem preço digitado, o app usa o preço do Savegnago (loja 44) + ${DOM_PCT}%. `:''}Apague um valor para voltar ao preço ${nReal(S.m)?'do site ou ':''}estimado.</p>
  <div class="list">${['leg','ver','pro','fru'].map(cat=>{const l=ks.filter(k=>I[k].cat===cat);return l.length?`<h5>${CAT[cat]}</h5>`+l.map(k=>`<div class="li"><span><span class="dot" style="background:${I[k].c}"></span>${I[k].n}<br><small class="${own[k]!=null||real(k)?'own':'est'}" ${real(k)&&own[k]==null?`title="${real(k).n}"`:''}>${own[k]!=null?'seu preço':real(k)?'site · '+dtReal():viaSav(k)?'Savegnago +'+DOM_PCT+'%':'estimado'}</small></span>
  <label class="pl">R$ <input class="pin" inputmode="decimal" data-px="${k}" value="${pr(k).toFixed(2).replace('.',',')}" aria-label="Preço de ${I[k].n}"> <small>/${I[k].u==='un'?(UL[k]?UL[k][0]:'un'):I[k].u}</small></label></div>`).join(''):''}).join('')}</div>`}
-let lastTotal=null;
-function vResult(){const c=cands(),dc=dcands(),T=calc(c,dc);const pct=v=>(v/Math.max(S.b,T.total)*100).toFixed(1)+'%';const left=S.b-T.total;
+let lastTotal=null,conf=false;
+// faixa de orçamento (usada em Semana)
+function budgetBox(T){const pct=v=>(v/Math.max(S.b,T.total)*100).toFixed(1)+'%';const left=S.b-T.total;
  const dl=lastTotal==null?0:T.total-lastTotal;lastTotal=T.total;
- let h=`<h1>Seu cardápio da semana</h1><div class="sum"><span>${M[S.m].n}</span><span>${pl(S.p,'pessoa','pessoas')}</span><span>${brl(S.b)} na semana</span></div>
- <div class="budget"><div class="bt"><b>${brl(T.total)}${Math.abs(dl)>.005?`<span class="delta ${dl>0?'up':'down'}">${dl>0?'+':'−'}${brl(Math.abs(dl))}</span>`:''}</b><span>de ${brl(S.b)}</span></div>
+ return `<div class="budget"><div class="bt"><b>${brl(T.total)}${Math.abs(dl)>.005?`<span class="delta ${dl>0?'up':'down'}">${dl>0?'+':'−'}${brl(Math.abs(dl))}</span>`:''}</b><span>de ${brl(S.b)}</span></div>
  <div class="meter${left<0?' over':''}"><i class="a" style="width:${pct(T.tp)}"></i><i class="b" style="width:${pct(T.tf)}"></i><i class="c" style="width:${pct(T.pan)}"></i></div>
  <div class="legend"><span><i style="background:var(--leaf)"></i>Pratos ${brl(T.tp)}</span><span><i style="background:var(--but)"></i>Frutas e doces ${brl(T.tf)}</span><span><i style="background:#c9a68c"></i>Despensa ${brl(T.pan)}</span></div>
- <div style="font-size:14px">${left>=0?`Sobram <b>${brl(left)}</b> para café da manhã e extras.`:`Passa <b>${brl(-left)}</b> do orçamento. Tire um prato ou troque por receitas com ovos, feijão ou frango.`}${T.saved>.005?`<br>Você economiza <b>${brl(T.saved)}</b> com o que já tem em casa.`:''}</div></div>
- <div class="tabs t4" role="tablist">${[['pratos','Pratos'],['cal','Calendário'],['frutas','Frutas e doces'],['compras','Compras']].map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('')}</div>`;
+ <div style="font-size:14px">${left>=0?`Sobram <b>${brl(left)}</b> para café da manhã e extras.`:`Passa <b>${brl(-left)}</b> do orçamento. Tire um prato ou troque por receitas com ovos, feijão ou frango.`}${T.saved>.005?`<br>Você economiza <b>${brl(T.saved)}</b> com o que já tem em casa.`:''}</div></div>`}
+function vHoje(){const c=cands(),dc=dcands(),T=calc(c,dc);const tk=todayKey();if(S.cd!==tk){S.cd=tk;S.cm=null}
+ const dt=pkey(tk),e=S.cal[tk]||{},vazio=!Object.keys(e).length;const wd=WDL[dt.getDay()];
+ const sh=shopRows(T),feitos=sh.filter(r=>S.chk.includes(r.k)).length;
+ let h=`<p class="hello">${wd[0].toUpperCase()+wd.slice(1)}, ${dt.getDate()} de ${MES[dt.getMonth()].toLowerCase()}</p><h1>Hoje</h1>`;
+ if(vazio)h+=`<div class="warn">Nada planejado para hoje ainda. Toque em “Preencher a semana” para distribuir os pratos do cardápio, ou escolha cada refeição abaixo.</div>`;
+ h+=`<div class="daypanel" style="margin-top:8px">${['al','ja','fr','ds'].map(k=>slotHtml(k,e)).join('')}
+ <div class="calacts"><button class="mini pri" type="button" data-fill="1">Preencher a semana</button></div></div>`;
+ const amanha=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1),ak=dkey(amanha.getFullYear(),amanha.getMonth(),amanha.getDate()),ea=S.cal[ak]||{};
+ const ref=['al','ja'].filter(k=>ea[k]!=null).map(k=>SL[k][0]+': '+R[ea[k]].n);
+ h+=`<button class="qcard" type="button" data-nav="semana"><span><small>Amanhã</small><b>${ref.length?ref.join(' · '):'Nada planejado'}</b></span><span class="go">Semana ›</span></button>
+ <button class="qcard" type="button" data-nav="compras"><span><small>Compras · ${M[S.m].n}</small><b>${feitos} de ${sh.length} itens no carrinho</b><small>Cardápio da semana: ${brl(T.total)} de ${brl(S.b)}</small></span><span class="go">Lista ›</span></button>`;
+ return h}
+function vSemana(){const c=cands(),dc=dcands(),T=calc(c,dc);
+ return `<h1>Sua semana</h1><div class="sum"><span>${M[S.m].n}</span><span>${pl(S.p,'pessoa','pessoas')}</span><span>${brl(S.b)} na semana</span></div>`+budgetBox(T)+vCal()}
+function vCompras(){const c=cands(),dc=dcands(),T=calc(c,dc);return (S.pe?'':`<h1>Compras</h1>`)+(S.pe?prices():shopping(T))}
+function vReceitas(){const c=cands(),dc=dcands(),T=calc(c,dc);
+ let h=`<h1>Receitas</h1><div class="tabs" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="tablist">${[['pratos','Pratos'],['frutas','Frutas e doces']].map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('')}</div>`;
  if(S.tab==='pratos'){h+=`<button class="surp" type="button" data-surp="1">Surpreenda-me: montar outro cardápio</button>
   <div class="vez"><span>Cada prato aparece na semana</span><div><button type="button" data-v="-1" aria-label="Menos vezes">−</button><output>${S.vez}×</output><button type="button" data-v="1" aria-label="Mais vezes">+</button></div></div>`;
   if(c.length<4)h+=`<div class="warn">Com esses eletrodomésticos só ${c.length===1?'cabe 1 receita':'cabem '+c.length+' receitas'}. Volte e marque mais um.</div>`;
@@ -511,24 +547,35 @@ function vResult(){const c=cands(),dc=dcands(),T=calc(c,dc);const pct=v=>(v/Math
   const cnt=t=>c.filter(x=>tagsOf(x.r,x.id).includes(t)).length;const ok=x=>!S.flt||(S.flt==='fav'?S.fav.includes(x.id):tagsOf(x.r,x.id).includes(S.flt));const lst=c.filter(ok);
   h+=`<div class="flt">${[['','Todas',c.length],['fav','♥ Favoritas',c.filter(x=>S.fav.includes(x.id)).length],...Object.entries(TAGS).map(([k,n])=>[k,n,cnt(k)])].map(([k,n,q])=>`<button class="chip plain" type="button" data-flt="${k||'*'}" aria-pressed="${(S.flt||'')===k}">${n} · ${q}</button>`).join('')}</div>
   <div class="grpbar"><span>${S.plan.length} no cardápio · mostrando ${lst.length}</span></div>`+(lst.length?lst.map(x=>card(x,0)).join(''):`<div class="warn">${S.flt==='fav'?'Nenhuma favorita ainda. Toque no coração de uma receita para guardar.':'Nenhuma receita com essa etiqueta. Tente outro filtro.'}</div>`)}
- else if(S.tab==='cal')h+=vCal();
- else if(S.tab==='frutas'){const ep=Object.keys(FS).filter(k=>FS[k][2]).map(k=>I[k].n.split(' ')[0].toLowerCase());
+ else{const ep=Object.keys(FS).filter(k=>FS[k][2]).map(k=>I[k].n.split(' ')[0].toLowerCase());
   h+=`<h3>Frutas da semana</h3><p class="lead" style="margin-bottom:12px">Em dezembro estão na época: ${ep.slice(0,-1).join(', ')} e ${ep.at(-1)}. Costumam estar mais doces e mais baratas.</p>
   <div class="grid3">${Object.keys(FS).sort((a,b)=>FS[b][2]-FS[a][2]).map(k=>`<button class="fr" type="button" data-f="${k}" aria-pressed="${S.fr.includes(k)}">${FS[k][2]?'<span class="ep">época</span>':''}<div class="ic">${fruit(k)}</div><b>${I[k].n}</b><span>${S.home.includes(k)?'tem em casa':qtxt(k,FS[k][1]*S.p)}</span></button>`).join('')}</div>
   <h3>Sobremesas</h3><div class="grpbar"><span>Cada sobremesa é feita uma vez na semana</span></div>`+(dc.length?dc.map(x=>card(x,1)).join(''):'<div class="warn">Nenhuma sobremesa com esses eletrodomésticos.</div>')}
- else h+=S.pe?prices():shopping(T);
  return h}
-const views=[vStore,vPeople,vBudget,vIng,vHome,vAp,vSummary,vResult];
+function vAjustes(){if(S.step<6)return `<button class="back" type="button" data-aj="1">‹ Ajustes</button>`+views[S.step]()+(S.step===5&&!S.ap.length?'':`<button class="copy" style="margin-top:18px" type="button" data-aj="1">Pronto</button>`);return vSummary()}
+const IC={hoje:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+ semana:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2"/>',
+ compras:'<path d="M3 4h2.5l2.2 11h10.8l2-8H6.6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
+ receitas:'<path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2 11h20M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/>',
+ ajustes:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
+const NAV={hoje:['Hoje',vHoje],semana:['Semana',vSemana],compras:['Compras',vCompras],receitas:['Receitas',vReceitas],ajustes:['Ajustes',vAjustes]};
+const views=[vStore,vPeople,vBudget,vIng,vHome,vAp,vSummary];
+const tabbar=document.getElementById('tabbar'),wiz=document.getElementById('wiz');
 let popSel=null;
-function render(anim){const st=main.scrollTop;main.innerHTML=`<div class="${anim?'view':''}">${views[S.step]()}</div>`;
- document.getElementById('stepn').textContent=`Passo ${S.step+1} de 8 · ${titles[S.step]}`;
- document.getElementById('bar').innerHTML=titles.map((t,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('');
+function render(anim){const st=main.scrollTop;if(!NAV[S.nav])S.nav='hoje';
+ main.innerHTML=`<div class="${anim?'view':''}">${(S.done?NAV[S.nav][1]:views[S.step])()}</div>`;
+ const sn=document.getElementById('stepn'),bar=document.getElementById('bar');sn.hidden=bar.hidden=S.done;wiz.hidden=S.done;tabbar.hidden=!S.done;
+ if(S.done)tabbar.innerHTML=Object.entries(NAV).map(([k,[n]])=>`<button type="button" data-nav="${k}"${S.nav===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${n}</button>`).join('');
+ else{sn.textContent=`Passo ${S.step+1} de 7 · ${titles[S.step]}`;
+ bar.innerHTML=titles.map((t,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('');
  back.style.visibility=S.step?'visible':'hidden';
- next.textContent=S.step===7?'Recomeçar':S.step===6?'Ver cardápio':S.ret?'Voltar ao resumo':'Próximo';
- next.disabled=S.step===5&&!S.ap.length;main.scrollTop=anim?0:st;
+ next.textContent=S.step===6?'Ver cardápio':S.ret?'Voltar ao resumo':'Próximo';
+ next.disabled=S.step===5&&!S.ap.length}main.scrollTop=anim?0:st;
  if(popSel){const el=main.querySelector(popSel);if(el)el.classList.add('pop');popSel=null}save()}
-const go=n=>{S.step=Math.max(0,Math.min(7,n));render(true)};
-next.addEventListener('click',()=>{if(S.step===7){S.step=0;S.tab='pratos';S.ret=false;render(true)}else if(S.ret&&S.step<6){S.ret=false;go(6)}else go(S.step+1)});
+const go=n=>{S.step=Math.max(0,Math.min(6,n));render(true)};
+next.addEventListener('click',()=>{if(S.step===6){S.done=true;S.nav='hoje';S.ret=false;render(true)}else if(S.ret&&S.step<6){S.ret=false;go(6)}else go(S.step+1)});
+const nav=k=>{S.nav=k;S.pe=false;pick=null;conf=false;if(k==='ajustes')S.step=6;cook=null;drawCook();render(true)};
+tabbar.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)nav(b.dataset.nav)});
 back.addEventListener('click',()=>{S.ret=false;go(S.step-1)});
 const tg=(a,v)=>a.includes(v)?a.filter(x=>x!==v):a.concat(v);
 function surprise(){const c=cands(),T=calc(c,dcands());const room=S.b-T.tf-T.pan;const n=Math.min(4,c.length);let best=null,bc=Infinity;
@@ -541,7 +588,10 @@ function swap(id){const c=cands();S.skip=(S.skip||[]).concat(id);let pool=c.filt
  S.plan=S.plan.map(p=>p===id?pick.id:p);popSel=`[data-r="${pick.id}"]`}
 main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.cook){openCook(d.cook);return}
- if(S.step===7&&S.tab==='cal'&&calClick(d)){render();return}
+ if(d.nav){nav(d.nav);return}
+ if(d.aj){if(S.step===5&&!S.ap.length)return;S.step=6;render(true);return}
+ if(d.rc){if(d.rc==='ask')conf=true;else if(d.rc==='no')conf=false;else{conf=false;S.done=false;S.step=0;S.ret=false;S.tab='pratos';S.nav='hoje';S.pe=false;render(true);return}render();const cf=main.querySelector('.confirm,.rc');if(cf)cf.scrollIntoView({block:'center',behavior:'smooth'});return}
+ if(S.done&&(S.nav==='semana'||S.nav==='hoje')&&calClick(d)){render();return}
  if(d.pe){S.pe=d.pe==='1';render(true);return}
  if(d.m)S.m=d.m;else if(d.p)S.p=Math.max(1,Math.min(10,S.p+ +d.p));else if(d.b)S.b=+d.b;
  else if(d.ct)S.ct=d.ct;else if(d.i){S.ing=tg(S.ing,d.i);S.plan=null}
@@ -553,7 +603,7 @@ main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  else if(d.sw)swap(+d.sw);else if(d.fav){S.fav=tg(S.fav,+d.fav);popSel=`[data-fav="${d.fav}"]`}
  else if(d.surp)surprise();else if(d.ck){S.chk=tg(S.chk,d.ck)}else if(d.ckclr)S.chk=[];
  else if(d.tab){S.tab=d.tab;render(true);return}
- else if(d.go){S.ret=true;go(+d.go);return}
+ else if(d.go){if(S.done){S.step=+d.go;render(true);return}S.ret=true;go(+d.go);return}
  else if(d.flt)S.flt=d.flt==='*'?'':d.flt;
  else if(b.id==='copy'){const t=main.dataset.list||'';Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{b.textContent='Lista copiada ✓'},()=>{b.textContent='Não deu para copiar aqui'});return}
  else return;render()});
@@ -585,7 +635,6 @@ ckEl.addEventListener('click',e=>{const b=e.target.closest('[data-ca]');if(!b)re
   if(tm.left<=0){stopT();tm.left=0;tm.done=true;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}drawCook();return}if(el)el.textContent=mmss(tm.left)},1000)}
  else if(a==='pause')stopT();else if(a==='reset'){stopT();tm.left=0;tm.done=false}
  drawCook()});
-document.getElementById('calbtn').addEventListener('click',()=>{S.step=7;S.tab='cal';S.ret=false;cook=null;drawCook();render(true)});
 render(false);
 // preços reais do site, atualizados toda semana pelo robô (robo/precos.mjs)
 fetch('precos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.sav){REAL=d;render(false)}}).catch(()=>{});
@@ -594,7 +643,7 @@ fetch('precos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(
  const push=async()=>{if(!ref)return;if(busy){again=true;return}busy=true;try{await ref.set({s:JSON.stringify(S),v:3})}catch(e){}busy=false;if(again){again=false;push()}};
  (async()=>{try{if(typeof claude==='undefined'||!claude.use)return;const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;
   const id=await u.id();if(!id)return;ref=db.collection('data/users/'+id).doc('estado');const sn=await ref.get();
-  if(sn.exists){const x=JSON.parse(String(sn.data().s||'{}'));if(x&&typeof x==='object'){const keep={step:S.step,tab:S.tab};S=Object.assign({},def,x,keep)}}
+  if(sn.exists){const x=JSON.parse(String(sn.data().s||'{}'));if(x&&typeof x==='object'){const keep={step:S.step,tab:S.tab,nav:S.nav};S=Object.assign({},def,x,keep);fixS()}}
   syncOk=true;onSave=()=>{clearTimeout(tm2);tm2=setTimeout(push,800)};if(!sn.exists)push();render(false)}catch(e){}})()}
 }
 </script>
