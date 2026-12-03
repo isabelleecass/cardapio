@@ -1,0 +1,168 @@
+{
+ "atualizado": "2026-12-03T12:26:26.753Z",
+ "sav": {
+  "loja": "Loja 44 · Campinas",
+  "itens": {
+   "cenoura": {
+    "p": 3.99,
+    "n": "Cenoura 800g"
+   },
+   "batata": {
+    "p": 5.99,
+    "n": "Batata Primeira 1,4kg"
+   },
+   "tomate": {
+    "p": 15.95,
+    "n": "Tomate Italiano 1,5kg"
+   },
+   "cebola": {
+    "p": 9.98,
+    "n": "Cebola Nacional 800g"
+   },
+   "chuchu": {
+    "p": 2.65,
+    "n": "Chuchu 1,4kg"
+   },
+   "beterraba": {
+    "p": 5.45,
+    "n": "Beterraba 1Kg"
+   },
+   "berinjela": {
+    "p": 8.79,
+    "n": "Berinjela Irmãos Pimenta Bandeja 700g"
+   },
+   "pimentao": {
+    "p": 19.43,
+    "n": "Pimentão Verde Bandeja 300g"
+   },
+   "mandioca": {
+    "p": 13.07,
+    "n": "Mandioca Sertaneja Pacote 700g"
+   },
+   "vagem": {
+    "p": 27.86,
+    "n": "Vagem Bandeja 500g"
+   },
+   "quiabo": {
+    "p": 14.5,
+    "n": "Quiabo Irmãos Pimenta Bandeja 300g"
+   },
+   "mandioquinha": {
+    "p": 22.4,
+    "n": "Mandioquinha Bandeja 400g"
+   },
+   "alface": {
+    "p": 3.96,
+    "n": "Alface Crespa JFC maço"
+   },
+   "couve": {
+    "p": 3.96,
+    "n": "Couve Manteiga JFC maço"
+   },
+   "espinafre": {
+    "p": 5.99,
+    "n": "Espinafre JFC maço"
+   },
+   "rucula": {
+    "p": 4.16,
+    "n": "Rúcula Hidropônica JFC maço"
+   },
+   "repolho": {
+    "p": 5.99,
+    "n": "Repolho Verde 2Kg"
+   },
+   "agriao": {
+    "p": 5.99,
+    "n": "Agrião Hidropônico JFC maço"
+   },
+   "frango": {
+    "p": 19.7,
+    "n": "Filé de peito bandeja Seara 1kg"
+   },
+   "sobrecoxa": {
+    "p": 21.9,
+    "n": "Coxa e Sobrecoxa de Frango Desossada Seara 1kg"
+   },
+   "carne": {
+    "p": 29.8,
+    "n": "Carne Bovina Moída Swift Comobo 500g Tubete"
+   },
+   "patinho": {
+    "p": 58.9,
+    "n": "Patinho Bife 500g Bandeja"
+   },
+   "ovos": {
+    "p": 0.63,
+    "n": "Ovo Branco Mantiqueira Com 30 Gde Pvc"
+   },
+   "linguica": {
+    "p": 18.9,
+    "n": "Linguiça Toscana Perdigão Na Brasa 500g"
+   },
+   "tilapia": {
+    "p": 63.17,
+    "n": "Filé de tilápia Seara Pescados 600g"
+   },
+   "atum": {
+    "p": 12.27,
+    "n": "Atum Sólido Óleo Falani 170g"
+   },
+   "feijao": {
+    "p": 4.96,
+    "n": "Feijão Carioca Serrazul 1KG"
+   },
+   "lentilha": {
+    "p": 24.75,
+    "n": "Lentilha Siamar 400g"
+   },
+   "grao": {
+    "p": 23.7,
+    "n": "Grão de Bico Camil - 500g"
+   },
+   "banana": {
+    "p": 9.45,
+    "n": "Banana Prata 1,5kg"
+   },
+   "abacaxi": {
+    "p": 8.9,
+    "n": "Abacaxi Pérola Grande Unidade"
+   },
+   "melancia": {
+    "p": 3.45,
+    "n": "Melancia Comum Peça 14kg"
+   },
+   "uva": {
+    "p": 18.9,
+    "n": "Uva Niagara Cumbuca 1kg"
+   },
+   "mamao": {
+    "p": 7.95,
+    "n": "Mamão Formosa 1,500kg"
+   },
+   "pessego": {
+    "p": 8.98,
+    "n": "Pêssego Nacional 600g"
+   },
+   "maca": {
+    "p": 8.98,
+    "n": "Maçã Gala 1,2kg"
+   },
+   "laranja": {
+    "p": 2.15,
+    "n": "Laranja Pera 3kg Pacote"
+   },
+   "melao": {
+    "p": 4.49,
+    "n": "Melão Amarelo 2,200Kg"
+   },
+   "ameixa": {
+    "p": 16.9,
+    "n": "Ameixa Importada Kg"
+   }
+  }
+ },
+ "dom": {
+  "loja": "CEP 13010-201",
+  "itens": {}
+ }
+}

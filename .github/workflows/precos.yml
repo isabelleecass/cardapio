@@ -1,0 +1,27 @@
+name: Atualizar preços
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'   # toda segunda-feira, 06:17 em Brasília
+  workflow_dispatch:        # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write
+
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Buscar preços
+        run: node robo/precos.mjs
+      - name: Salvar no repositório
+        run: |
+          git config user.name "robo-precos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add precos.json
+          git diff --cached --quiet || git commit -m "Atualiza preços ($(date +%d/%m/%Y))"
+          git push
