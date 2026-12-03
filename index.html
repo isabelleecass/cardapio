@@ -322,7 +322,10 @@ const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let REAL=null;const real=k=>REAL&&REAL[S.m]&&REAL[S.m].itens&&REAL[S.m].itens[k];
 const dtReal=()=>REAL&&REAL.atualizado?new Date(REAL.atualizado).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
 const nReal=m=>REAL&&REAL[m]&&REAL[m].itens?Object.keys(REAL[m].itens).length:0;
-const pr=k=>{const o=S.px&&S.px[S.m]&&S.px[S.m][k];if(typeof o==='number')return o;const r=real(k);return r?r.p:I[k].p*M[S.m].f};
+// Dom Olívio sem preço do site: usa o preço real do Savegnago + esta porcentagem
+const DOM_PCT=5;
+const viaSav=k=>S.m==='dom'&&!real(k)&&REAL&&REAL.sav&&REAL.sav.itens&&REAL.sav.itens[k];
+const pr=k=>{const o=S.px&&S.px[S.m]&&S.px[S.m][k];if(typeof o==='number')return o;const r=real(k);if(r)return r.p;const v=viaSav(k);return v?Math.round(v.p*(100+DOM_PCT))/100:I[k].p*M[S.m].f};
 const cost=(k,q)=>(I[k].u==='kg'?q/1000:q)*pr(k);
 const fits=x=>x.ap.some(o=>o.split('+').filter(Boolean).every(a=>S.ap.includes(a)));
 const rcost=r=>Object.entries(r.i).reduce((t,[k,q])=>t+cost(k,q*S.p),0);
@@ -357,7 +360,7 @@ const shop=c=>sv('0 0 64 64',`<path d="M8 26h48v30H8z" fill="#fff" ${sw}/><path 
 const plate=()=>sv('0 0 50 40',`<ellipse cx="25" cy="24" rx="22" ry="11" fill="#fff" ${sw}/><ellipse cx="25" cy="23" rx="14" ry="6" fill="#ffd27a"/><path d="M5 9v8M8 9v8M5 17h3M45 8v20" ${sw}/>`);
 
 function vStore(){return `<h1>Onde você vai comprar esta semana?</h1><p class="lead">O custo de cada prato é calculado com a média de preços do mercado escolhido.</p>`+
- Object.entries(M).map(([k,m],i)=>`<button class="opt" type="button" data-m="${k}" aria-pressed="${S.m===k}"><span class="ic">${shop(i?'#3f9a5a':'#e8553e')}</span><span><b>${m.n}</b><span>${nReal(k)?`${REAL[k].loja} · preços do site de ${dtReal()} (${nReal(k)} itens)`:'Campinas · '+m.d}</span></span></button>`).join('')+
+ Object.entries(M).map(([k,m],i)=>`<button class="opt" type="button" data-m="${k}" aria-pressed="${S.m===k}"><span class="ic">${shop(i?'#3f9a5a':'#e8553e')}</span><span><b>${m.n}</b><span>${nReal(k)?`${REAL[k].loja} · preços do site de ${dtReal()} (${nReal(k)} itens)`:k==='dom'&&nReal('sav')?`Campinas · preço do Savegnago + ${DOM_PCT}%`:'Campinas · '+m.d}</span></span></button>`).join('')+
  `<p class="note">${nReal('sav')||nReal('dom')?'Onde o mercado tem preço no site, o app usa o preço real, atualizado toda semana. O resto é estimado para Campinas.':'Preços de exemplo, estimados para Campinas. Ainda não vêm direto dos sites dos mercados.'}</p>`}
 function vPeople(){return `<h1>Quantas pessoas vão comer?</h1><p class="lead">As receitas e a lista de compras se ajustam a esse número.</p>
  <div class="stepper"><button type="button" data-p="-1" aria-label="Menos uma pessoa">−</button><span class="big" aria-live="polite">${S.p}</span><button type="button" data-p="1" aria-label="Mais uma pessoa">+</button></div>
@@ -419,7 +422,7 @@ function shopping(T){const all={};for(const a of[T.aP,T.aF])for(const k in a)all
  if(done.length)h+=`<h5>No carrinho</h5>`+done.map(ck).join('');
  h+=`<div class="li tot"><span>Total estimado</span><b>${brl(rows.reduce((t,r)=>t+r.v,0))}</b></div></div>`;
  if(home.length)h+=`<div class="list"><h5>Já tem em casa · economia de ${brl(T.saved)}</h5>${home.map(r=>`<div class="li"><span>${r.c?`<span class="dot" style="background:${r.c}"></span>`:''}${r.n}</span><em>${brl(r.v)}</em></div>`).join('')}</div>`;
- h+=`<button class="copy" id="copy" type="button">Copiar lista de compras</button><button class="copy" style="margin-top:8px;border-color:var(--line);color:var(--ink)" type="button" data-pe="1">Editar preços com valores reais</button><p class="note">${nReal(S.m)?`Preços do site do ${M[S.m].n} (${REAL[S.m].loja}) de ${dtReal()} onde disponíveis; os demais são estimados. O preço na loja física pode variar. `:'Valores de exemplo. '}Valores proporcionais ao que as receitas usam. No mercado as embalagens são inteiras, então o gasto real pode ser um pouco maior.</p>`;
+ h+=`<button class="copy" id="copy" type="button">Copiar lista de compras</button><button class="copy" style="margin-top:8px;border-color:var(--line);color:var(--ink)" type="button" data-pe="1">Editar preços com valores reais</button><p class="note">${nReal(S.m)?`Preços do site do ${M[S.m].n} (${REAL[S.m].loja}) de ${dtReal()} onde disponíveis; os demais são estimados. O preço na loja física pode variar. `:S.m==='dom'&&nReal('sav')?`Preços estimados: Savegnago (loja 44, ${dtReal()}) + ${DOM_PCT}%, ou os que você digitou. `:'Valores de exemplo. '}Valores proporcionais ao que as receitas usam. No mercado as embalagens são inteiras, então o gasto real pode ser um pouco maior.</p>`;
  main.dataset.list=`Lista de compras · ${M[S.m].n}\n`+rows.map(r=>`- ${r.n}${r.q?': '+r.q:''}`).join('\n')+`\nTotal estimado: ${brl(rows.reduce((t,r)=>t+r.v,0))}`;return h}
 const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],WDL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -486,8 +489,8 @@ function calClick(d){
  return false}
 function prices(){const ks=[...new Set(Object.keys(I).filter(k=>I[k].cat!=='fru'||S.fr.includes(k)))];const own=(S.px[S.m]||{});
  return `<div class="grpbar"><b style="color:var(--ink)">Preços do ${M[S.m].n}</b><button class="link" type="button" data-pe="0">Pronto</button></div>
- <p class="note" style="margin-top:0">Digite o preço que você viu na gôndola, no site ou no encarte. O app guarda e usa nas contas. ${nReal(S.m)?`Os marcados “site” vêm do site do ${M[S.m].n} (${REAL[S.m].loja}), atualizados toda semana. `:''}Apague um valor para voltar ao preço ${nReal(S.m)?'do site ou ':''}estimado.</p>
- <div class="list">${['leg','ver','pro','fru'].map(cat=>{const l=ks.filter(k=>I[k].cat===cat);return l.length?`<h5>${CAT[cat]}</h5>`+l.map(k=>`<div class="li"><span><span class="dot" style="background:${I[k].c}"></span>${I[k].n}<br><small class="${own[k]!=null||real(k)?'own':'est'}" ${real(k)&&own[k]==null?`title="${real(k).n}"`:''}>${own[k]!=null?'seu preço':real(k)?'site · '+dtReal():'estimado'}</small></span>
+ <p class="note" style="margin-top:0">Digite o preço que você viu na gôndola, no site ou no encarte. O app guarda e usa nas contas. ${nReal(S.m)?`Os marcados “site” vêm do site do ${M[S.m].n} (${REAL[S.m].loja}), atualizados toda semana. `:S.m==='dom'&&nReal('sav')?`Sem preço digitado, o app usa o preço do Savegnago (loja 44) + ${DOM_PCT}%. `:''}Apague um valor para voltar ao preço ${nReal(S.m)?'do site ou ':''}estimado.</p>
+ <div class="list">${['leg','ver','pro','fru'].map(cat=>{const l=ks.filter(k=>I[k].cat===cat);return l.length?`<h5>${CAT[cat]}</h5>`+l.map(k=>`<div class="li"><span><span class="dot" style="background:${I[k].c}"></span>${I[k].n}<br><small class="${own[k]!=null||real(k)?'own':'est'}" ${real(k)&&own[k]==null?`title="${real(k).n}"`:''}>${own[k]!=null?'seu preço':real(k)?'site · '+dtReal():viaSav(k)?'Savegnago +'+DOM_PCT+'%':'estimado'}</small></span>
  <label class="pl">R$ <input class="pin" inputmode="decimal" data-px="${k}" value="${pr(k).toFixed(2).replace('.',',')}" aria-label="Preço de ${I[k].n}"> <small>/${I[k].u==='un'?(UL[k]?UL[k][0]:'un'):I[k].u}</small></label></div>`).join(''):''}).join('')}</div>`}
 let lastTotal=null;
 function vResult(){const c=cands(),dc=dcands(),T=calc(c,dc);const pct=v=>(v/Math.max(S.b,T.total)*100).toFixed(1)+'%';const left=S.b-T.total;
