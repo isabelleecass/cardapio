@@ -240,7 +240,7 @@ header .stepn{margin-top:10px}
 const A='#4a3428',sw=`stroke="${A}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
 const sv=(vb,x)=>`<svg viewBox="${vb}" aria-hidden="true">${x}</svg>`;
 const M={sav:{n:'Savegnago',f:.98,d:'Média de preços estimada um pouco abaixo'},dom:{n:'Dom Olívio',f:1.03,d:'Média de preços estimada um pouco acima'}};
-const CAT={leg:'Legumes',ver:'Verduras',pro:'Proteínas',fru:'Frutas'};
+const CAT={leg:'Legumes',ver:'Verduras',pro:'Proteínas',mer:'Mercearia e frios',fru:'Frutas'};
 const I={};const add=(cat,a)=>a.forEach(([k,n,u,p,c])=>I[k]={n,cat,u,p,c});
 add('leg',[['cenoura','Cenoura','kg',5.5,'#f08a24'],['batata','Batata','kg',6.5,'#e8c77a'],['tomate','Tomate','kg',8.9,'#e2412f'],['cebola','Cebola','kg',6,'#f1e1c6'],
 ['abobrinha','Abobrinha','kg',7.5,'#6aa84f'],['chuchu','Chuchu','kg',5,'#a9d18e'],['beterraba','Beterraba','kg',6.5,'#9b1b4a'],['abobora','Abóbora cabotiá','kg',5.9,'#f2a33a'],
@@ -251,7 +251,13 @@ add('ver',[['alface','Alface','un',4,'#8cc65a'],['couve','Couve','maço',4.5,'#2
 ['acelga','Acelga','un',6,'#cfe6a8'],['cheiro','Cheiro-verde','maço',3,'#3a9a4a']]);
 add('pro',[['frango','Peito de frango','kg',22.9,'#f3d2b3'],['sobrecoxa','Coxa e sobrecoxa','kg',14.9,'#d9a070'],['carne','Carne moída','kg',39.9,'#8a3b2a'],
 ['patinho','Patinho em cubos','kg',47.9,'#9c3d2d'],['lombo','Lombo suíno','kg',29.9,'#e7a58e'],['ovos','Ovos','un',1.25,'#ffd84d'],['linguica','Linguiça toscana','kg',26.9,'#b8503a'],
-['tilapia','Filé de tilápia','kg',54.9,'#f4ece0'],['atum','Atum em lata','un',9.9,'#d29b80'],['feijao','Feijão carioca','kg',8.5,'#7a4a2e'],['lentilha','Lentilha','kg',14.9,'#b87a3a'],['grao','Grão-de-bico','kg',16.9,'#d9b26f']]);
+['tilapia','Filé de tilápia','kg',54.9,'#f4ece0'],['atum','Atum em lata','un',9.9,'#d29b80'],['feijao','Feijão carioca','kg',8.5,'#7a4a2e'],['acem','Acém em cubos','kg',36.9,'#9c3d2d'],['calabresa','Linguiça calabresa','kg',29.9,'#b8503a'],['lentilha','Lentilha','kg',14.9,'#b87a3a'],['grao','Grão-de-bico','kg',16.9,'#d9b26f']]);
+add('mer',[['creme','Creme de leite','un',3.99,'#fff6e8'],['requeijao','Requeijão','un',8.99,'#fff2d6'],['mucarela','Muçarela','kg',49.9,'#f6e3a1'],
+['milholata','Milho em conserva','un',4.99,'#f6d13b'],['palha','Batata palha','un',7.99,'#e9b44c'],['molho','Molho de tomate','un',2.99,'#c8321f'],
+['manteiga','Manteiga','kg',64.5,'#f7e08a'],['leite','Leite','un',5.49,'#ffffff'],['macarrao','Macarrão','un',5.49,'#f3d27a'],['queijoralado','Queijo ralado','kg',119,'#f5e6b0'],
+['trigo','Farinha de trigo','kg',5.99,'#f8f3ea'],['rosca','Farinha de rosca','kg',13.98,'#d9a35a'],['yakisoba','Macarrão para yakisoba','un',8.99,'#f0d08a'],
+['shoyu','Shoyu','un',6.49,'#3b2a22'],['lasanha','Massa de lasanha','un',8.99,'#f3d27a'],['presunto','Presunto','kg',34.9,'#f2a7a0'],
+['arboreo','Arroz arbóreo','kg',24.9,'#f6f1e4'],['bacon','Bacon','kg',44.9,'#c8553d']]);
 add('fru',[['banana','Banana prata','kg',6.9,'#f5d547'],['manga','Manga palmer','un',3.9,'#f4a531'],['abacaxi','Abacaxi','un',8.9,'#f2c230'],['melancia','Melancia','kg',3.5,'#e8455a'],
 ['uva','Uva niágara','kg',14.9,'#8a5aa6'],['mamao','Mamão formosa','kg',6.9,'#f58b3c'],['pessego','Pêssego','kg',17.9,'#f6a07a'],['lichia','Lichia','kg',24.9,'#d9435a'],
 ['maracuja','Maracujá','kg',11.9,'#f1d046'],['maca','Maçã gala','kg',11.9,'#d93a3a'],['laranja','Laranja pera','kg',4.5,'#f39a1e'],['melao','Melão amarelo','kg',6.9,'#f3d75a'],
@@ -259,7 +265,8 @@ add('fru',[['banana','Banana prata','kg',6.9,'#f5d547'],['manga','Manga palmer',
 // forma do desenho, quantidade por pessoa na semana, da época em dezembro
 const FS={banana:['banana',600,0],manga:['manga',1.5,1],abacaxi:['abacaxi',.3,1],melancia:['melancia',1000,1],uva:['uva',250,1],mamao:['mamao',500,0],pessego:['round',250,1],
 lichia:['uva',150,1],maracuja:['round',200,1],maca:['round',400,0],laranja:['round',800,0],melao:['oval',500,1],ameixa:['round',200,1],morango:['morango',.3,0]};
-const UL={ovos:['ovo','ovos'],atum:['lata','latas'],milho:['espiga','espigas'],morango:['bandeja','bandejas'],manga:['unidade','unidades'],abacaxi:['unidade','unidades']};
+const PK={creme:['caixinha','caixinhas'],requeijao:['copo','copos'],milholata:['lata','latas'],palha:['pacote','pacotes'],molho:['sachê','sachês'],leite:['litro','litros'],macarrao:['pacote','pacotes'],yakisoba:['pacote','pacotes'],shoyu:['frasco','frascos'],lasanha:['pacote','pacotes']};
+const UL={...PK,ovos:['ovo','ovos'],atum:['lata','latas'],milho:['espiga','espigas'],morango:['bandeja','bandejas'],manga:['unidade','unidades'],abacaxi:['unidade','unidades']};
 const AP={fogao:['Fogão','Panela e frigideira'],forno:['Forno','Assados e gratinados'],airfryer:['Air fryer','Rápido e sem óleo'],micro:['Micro-ondas','Cozidos rápidos'],pressao:['Panela de pressão','Feijão, sopas, carnes'],liquid:['Liquidificador','Cremes, sucos, mousses']};
 const APS={
 fogao:`<path d="M16 16v-6h14v6" fill="#e8553e" ${sw}/><path d="M34 16v-4h14v4" fill="#f6c445" ${sw}/><rect x="10" y="22" width="44" height="34" rx="5" fill="#fff" ${sw}/><rect x="8" y="16" width="48" height="7" rx="3" fill="#cfd6dc" ${sw}/><rect x="16" y="33" width="32" height="16" rx="3" fill="#ffd27a" ${sw}/><circle cx="18" cy="28" r="2" fill="${A}"/><circle cx="26" cy="28" r="2" fill="${A}"/><circle cx="38" cy="28" r="2" fill="${A}"/><circle cx="46" cy="28" r="2" fill="${A}"/>`,
@@ -297,7 +304,7 @@ function dish(v,cols){const c0=cols[0],rest=cols.length>1?cols.slice(1):cols;con
  return sv('0 0 120 96',d[v])}
 const R=[
 {n:'Frango grelhado com legumes salteados',v:'prato',t:30,ap:['fogao','airfryer'],i:{frango:150,abobrinha:80,cenoura:60,cebola:30},s:['Tempere o frango com alho, sal e limão por 10 minutos.','Grelhe na frigideira quente (ou 18 min na air fryer a 200 °C), virando na metade.','Refogue cenoura e abobrinha em tiras com a cebola por 6 a 8 minutos.','Sirva o frango fatiado sobre os legumes.']},
-{n:'Escondidinho de carne moída',v:'refratario',t:50,ap:['forno+fogao','airfryer+fogao'],i:{carne:120,batata:200,cebola:30,tomate:50},s:['Cozinhe as batatas e amasse com um fio de leite e sal.','Refogue cebola e alho, doure a carne e junte o tomate picado; cozinhe 10 minutos.','Faça uma camada de carne no refratário e cubra com o purê.','Leve ao forno a 200 °C por 20 minutos (air fryer: 12 min) até dourar.']},
+{n:'Escondidinho de carne moída',v:'refratario',t:50,ap:['forno+fogao','airfryer+fogao'],i:{carne:125,batata:200,manteiga:12,leite:.05,mucarela:40,cebola:25},e:'Alho e temperos a gosto',s:['Cozinhe as batatas e amasse com manteiga e leite até formar um purê.','Refogue a carne moída com alho, cebola e temperos.','Em uma travessa, faça uma camada de purê, uma de carne e outra de purê.','Cubra com queijo e leve ao forno para gratinar.']},
 {n:'Omelete de espinafre e tomate',v:'frigideira',t:15,ap:['fogao'],i:{ovos:2.5,espinafre:.25,tomate:60,cebola:20},s:['Bata os ovos com sal e pimenta.','Murche o espinafre com a cebola na frigideira com azeite.','Despeje os ovos, espalhe o tomate em cubos e cozinhe em fogo baixo com tampa.','Dobre ao meio e sirva.']},
 {n:'Feijão caseiro com couve refogada',v:'tigela',t:60,ap:['pressao+fogao'],i:{feijao:80,linguica:50,couve:.25,cebola:30},s:['Deixe o feijão de molho por algumas horas e descarte a água.','Cozinhe na pressão com louro por 25 a 30 minutos depois de pegar pressão.','Doure a linguiça com cebola e alho, junte ao feijão e ferva 10 minutos.','Refogue a couve fatiada com alho por 2 minutos e sirva junto.']},
 {n:'Tilápia assada com batata e brócolis',v:'refratario',t:40,ap:['forno','airfryer'],i:{tilapia:160,batata:150,brocolis:.25},s:['Tempere a tilápia com limão, alho e sal.','Forre a assadeira com batatas em rodelas finas e azeite.','Coloque o peixe por cima e o brócolis ao redor.','Asse a 200 °C por 25 minutos (air fryer: 15 a 18 min).']},
@@ -322,7 +329,21 @@ const R=[
 {n:'Batata-doce com frango no micro-ondas',v:'prato',t:20,ap:['micro'],i:{batatadoce:200,frango:120,cheiro:.1},s:['Fure a batata-doce e cozinhe 8 minutos no micro-ondas, virando na metade.','Cozinhe o frango temperado em cubos, coberto, por 6 a 8 minutos, mexendo na metade.','Sirva com cheiro-verde e um fio de azeite.']},
 {n:'Tilápia no vapor com legumes',v:'prato',t:20,ap:['micro','fogao'],i:{tilapia:150,abobrinha:80,cenoura:60},s:['Coloque cenoura e abobrinha fatiadas num refratário com 2 colheres de água.','Ponha a tilápia temperada por cima e tampe.','Cozinhe 7 a 8 minutos no micro-ondas (ou no vapor na panela por 12 minutos).']},
 {n:'Refogado de acelga com frango',v:'frigideira',t:25,ap:['fogao'],i:{acelga:.2,frango:130,cebola:30},s:['Doure o frango em tiras com cebola e alho.','Junte a acelga fatiada e refogue 4 minutos.','Acerte o sal e finalize com shoyu, se quiser.']},
-{n:'Purê de mandioquinha com carne moída',v:'prato',t:35,ap:['fogao'],i:{mandioquinha:200,carne:110,cebola:30},s:['Cozinhe a mandioquinha até ficar bem macia e amasse com manteiga e sal.','Refogue a carne moída com cebola e alho.','Sirva o purê com a carne por cima.']}
+{n:'Purê de mandioquinha com carne moída',v:'prato',t:35,ap:['fogao'],i:{mandioquinha:200,carne:110,cebola:30},s:['Cozinhe a mandioquinha até ficar bem macia e amasse com manteiga e sal.','Refogue a carne moída com cebola e alho.','Sirva o purê com a carne por cima.']},
+{n:'Fricassê de frango',v:'refratario',t:45,ap:['fogao+liquid+forno','fogao+liquid+airfryer'],i:{frango:125,milholata:.25,creme:.25,requeijao:.25,mucarela:38,palha:.15,cebola:25},e:'Alho e temperos a gosto',s:['Cozinhe e desfie o frango, se ainda não estiver pronto.','Bata o milho, o creme de leite e o requeijão no liquidificador.','Refogue cebola e alho, acrescente o frango desfiado e tempere.','Misture o creme ao frango e transfira para uma travessa.','Cubra com muçarela e leve ao forno até gratinar. Finalize com batata palha.']},
+{n:'Strogonoff de carne',v:'frigideira',t:30,ap:['fogao'],i:{patinho:125,creme:.25,molho:.25,palha:.15,cebola:25},e:'Arroz, alho, ketchup, mostarda e champignon (opcional)',s:['Doure a carne com alho e cebola.','Acrescente ketchup, mostarda e molho de tomate; cozinhe por alguns minutos.','Abaixe o fogo e misture o creme de leite.','Sirva com arroz e batata palha.']},
+{n:'Macarrão cremoso com frango',v:'prato',t:30,ap:['fogao'],i:{macarrao:.15,frango:75,creme:.25,molho:.15,queijoralado:10,cebola:20},e:'Alho a gosto',s:['Cozinhe o macarrão conforme as instruções da embalagem.','Refogue o frango com alho e cebola até ficar completamente cozido.','Acrescente molho de tomate e creme de leite.','Misture o macarrão ao molho e finalize com queijo ralado.']},
+{n:'Parmegiana de frango',v:'refratario',t:50,ap:['fogao+forno','forno','airfryer'],i:{frango:150,trigo:20,ovos:.5,rosca:25,molho:.25,mucarela:40},e:'Arroz, sal e temperos a gosto',s:['Tempere os filés.','Passe cada filé na farinha de trigo, no ovo e na farinha de rosca.','Frite em óleo quente ou asse com um fio de azeite até dourar e cozinhar por dentro.','Cubra com molho de tomate e muçarela; leve ao forno para gratinar.']},
+{n:'Yakisoba caseiro',v:'frigideira',t:35,ap:['fogao'],i:{yakisoba:.25,frango:75,cenoura:40,brocolis:.1,repolho:.08,shoyu:.15},e:'Amido de milho e óleo de gergelim (opcional)',s:['Cozinhe o macarrão conforme a embalagem.','Doure a carne ou o frango em uma frigideira grande.','Acrescente os legumes e refogue até ficarem macios, mas ainda firmes.','Adicione shoyu e um pouco de água; se quiser, engrosse com amido dissolvido em água.','Misture o macarrão e finalize com óleo de gergelim.']},
+{n:'Panqueca de carne moída',v:'prato',t:45,ap:['fogao+liquid'],i:{leite:.06,trigo:30,ovos:.25,carne:100,molho:.15,mucarela:25},e:'Alho, cebola, sal e temperos a gosto',s:['Bata o leite, a farinha, o ovo e uma pitada de sal no liquidificador até ficar homogêneo.','Unte uma frigideira e faça discos finos, dourando dos dois lados.','Refogue a carne moída com alho, cebola e temperos e recheie as panquecas.','Enrole, coloque em uma travessa, cubra com molho e queijo e leve ao forno se desejar.']},
+{n:'Frango xadrez',v:'frigideira',t:30,ap:['fogao'],i:{frango:125,pimentao:40,cebola:30,shoyu:.15},e:'Arroz, amido de milho e amendoim (opcional)',s:['Doure o frango em cubos até cozinhar completamente.','Acrescente a cebola e o pimentão e refogue.','Misture shoyu, um pouco de água e 1 colher de chá de amido de milho até dissolver.','Despeje na panela e mexa até o molho engrossar. Finalize com amendoim, se desejar.']},
+{n:'Lasanha à bolonhesa',v:'refratario',t:60,ap:['fogao+forno'],i:{lasanha:.25,carne:125,molho:.5,mucarela:60,presunto:25},e:'Alho, cebola e temperos a gosto',s:['Prepare o molho: refogue a carne moída e acrescente o molho de tomate.','Em uma travessa, alterne camadas de molho, massa, queijo e presunto.','Repita as camadas e finalize com molho e queijo.','Asse conforme as instruções da embalagem da massa, até ficar macia e gratinada.']},
+{n:'Picadinho de carne com legumes',v:'tigela',t:50,ap:['fogao','pressao+fogao'],i:{patinho:125,batata:50,cenoura:40,tomate:30,cebola:25,cheiro:.1},e:'Arroz, alho e temperos a gosto',s:['Doure a carne com alho e cebola.','Acrescente o tomate e um pouco de água; cozinhe até a carne começar a amaciar.','Adicione a batata e a cenoura em cubos.','Cozinhe até a carne e os legumes ficarem macios. Finalize com cheiro-verde.']},
+{n:'Risoto de frango com queijo',v:'prato',t:40,ap:['fogao'],i:{arboreo:50,frango:65,cebola:15,manteiga:15,queijoralado:10},e:'Caldo de legumes ou de frango',s:['Refogue a cebola em um pouco de manteiga.','Acrescente o arroz arbóreo e mexa por um minuto.','Adicione o caldo quente aos poucos, mexendo e esperando o líquido ser absorvido antes de colocar mais.','Quando o arroz estiver quase no ponto, misture o frango.','Finalize com manteiga e parmesão. O risoto deve ficar cremoso.']},
+{n:'Batata recheada com bacon e frango',v:'refratario',t:50,ap:['fogao+forno','fogao+airfryer'],i:{batata:150,frango:50,bacon:20,requeijao:.2,mucarela:30},e:'Sal e temperos a gosto',s:['Cozinhe as batatas até ficarem macias, sem desmanchar.','Corte ao meio e retire parte do miolo com cuidado.','Misture o miolo com frango e requeijão.','Recheie as batatas, acrescente bacon já dourado e muçarela.','Leve ao forno até aquecer e gratinar.']},
+{n:'Carne de panela com mandioca',v:'tigela',t:70,ap:['pressao+fogao'],i:{acem:125,mandioca:150,tomate:40,cebola:25,cheiro:.1},e:'Alho e temperos a gosto',s:['Doure a carne na panela de pressão.','Acrescente alho, cebola, tomate e temperos.','Cubra com água, tampe e cozinhe até a carne começar a ficar macia, seguindo o tempo adequado para o corte.','Abra a panela com segurança, acrescente a mandioca e cozinhe até ficar macia.','Finalize com cheiro-verde.']},
+{n:'Peixe assado com batatas',v:'refratario',t:40,ap:['forno+fogao','forno+micro','airfryer+fogao'],i:{tilapia:150,batata:125},e:'Limão, alho, azeite, sal e ervas a gosto',s:['Tempere o peixe com limão, alho, sal e ervas.','Corte as batatas em rodelas e pré-cozinhe por alguns minutos.','Disponha as batatas e o peixe em uma assadeira untada com azeite.','Asse a 200 °C até o peixe ficar opaco e cozido e as batatas macias e douradas.']},
+{n:'Escondidinho de calabresa com mandioca',v:'refratario',t:50,ap:['fogao+forno','fogao+airfryer'],i:{mandioca:200,calabresa:60,cebola:20,manteiga:12,leite:.05,mucarela:40},e:'Sal a gosto',s:['Cozinhe a mandioca até ficar bem macia e retire os fios centrais.','Amasse e misture com manteiga e um pouco de leite até formar um purê.','Refogue a calabresa em cubinhos com cebola.','Monte uma camada de purê, uma de calabresa e outra de purê.','Cubra com muçarela e leve ao forno para gratinar.']}
 ];
 const D=[
 {n:'Salada de frutas',v:'taca',t:15,ap:[''],f:{manga:.3,banana:80,mamao:80,uva:40,laranja:80},x:.4,e:'mel',s:['Pique as frutas em cubos pequenos.','Regue com o suco da laranja e um fio de mel.','Leve à geladeira por 30 minutos antes de servir.']},
@@ -360,27 +381,27 @@ const dcost=d=>Object.entries(d.f).reduce((t,[k,q])=>t+cost(k,q*S.p),0)+d.x*S.p*
 const pl=(n,a,b)=>n+' '+(n>1?b:a);
 const qtxt=(k,q)=>{const u=I[k].u;if(u==='kg')return q>=1000?(q/1000).toFixed(1).replace('.',',')+' kg':Math.ceil(q/(q>200?50:10))*(q>200?50:10)+' g';
  const n=Math.max(1,Math.ceil(q-1e-9));if(u==='maço')return pl(n,'maço','maços');const l=UL[k]||['unidade','unidades'];return pl(n,l[0],l[1])};
-const qfr=(k,q)=>{const u=I[k].u;if(u==='kg'||UL[k])return qtxt(k,q);const w=Math.max(.25,Math.round(q*4)/4),n=Math.floor(w),f={.25:'¼',.5:'½',.75:'¾'}[w-n]||'';
+const qfr=(k,q)=>{const u=I[k].u;if(PK[k]){const w=Math.max(.25,Math.round(q*4)/4),n=Math.floor(w),f={.25:'¼',.5:'½',.75:'¾'}[w-n]||'';return ((n?n+(f?' e ':''):'')+f)+' '+(w>1?PK[k][1]:PK[k][0])}if(u==='kg'||UL[k])return qtxt(k,q);const w=Math.max(.25,Math.round(q*4)/4),n=Math.floor(w),f={.25:'¼',.5:'½',.75:'¾'}[w-n]||'';
  return ((n?n+(f?' e ':''):'')+f)+' '+(u==='maço'?(w>1?'maços':'maço'):(w>1?'unidades':'unidade'))};
 const ingTxt=(k,q)=>k==='ovos'?qtxt(k,q):qfr(k,q)+' de '+I[k].n.toLowerCase();
 const PAN={arroz:['Arroz',3],alho:['Alho',.8],oleo:['Óleo e azeite',1.4],sal:['Sal e temperos',.8]};
 const nameOf=k=>I[k]?I[k].n:PAN[k][0];
 const have=()=>new Set([...S.ing,...S.home.filter(k=>I[k])]);
-const cands=()=>{const hv=have();return R.map((r,id)=>({r,id})).filter(x=>fits(x.r)).map(x=>{const ks=Object.keys(x.r.i);const hit=ks.filter(k=>hv.has(k)).length;
- return Object.assign(x,{hit,h:ks.filter(k=>S.home.includes(k)).length,ratio:hit/ks.length,miss:ks.filter(k=>!hv.has(k))})}).sort((a,b)=>b.ratio-a.ratio||b.h-a.h||b.hit-a.hit||rcost(a.r)-rcost(b.r))};
+const cands=()=>{const hv=have();return R.map((r,id)=>({r,id})).filter(x=>fits(x.r)).map(x=>{const ks=Object.keys(x.r.i).filter(k=>I[k].cat!=='mer');const hit=ks.filter(k=>hv.has(k)).length;
+ return Object.assign(x,{hit,h:ks.filter(k=>S.home.includes(k)).length,ratio:ks.length?hit/ks.length:1,miss:ks.filter(k=>!hv.has(k))})}).sort((a,b)=>b.ratio-a.ratio||b.h-a.h||b.hit-a.hit||rcost(a.r)-rcost(b.r))};
 const dcands=()=>D.map((d,id)=>({d,id})).filter(x=>fits(x.d));
 const main=document.getElementById('main'),next=document.getElementById('next'),back=document.getElementById('back');
 document.getElementById('logo').innerHTML=sv('0 0 44 34',`<path d="M10 24a8 8 0 0 1 3-15 9 9 0 0 1 18 0 8 8 0 0 1 3 15v6H10z" fill="#fff" ${sw}/><path d="M10 25h24M17 25v5M27 25v5" ${sw}/>`);
 const titles=['Mercado','Pessoas','Orçamento','Ingredientes','Em casa','Eletrodomésticos','Resumo'];
 const house=()=>sv('0 0 64 64',`<path d="M10 30L32 12l22 18v24H10z" fill="#fff" ${sw}/><path d="M6 32L32 10l26 22" fill="none" ${sw}/><rect x="26" y="38" width="12" height="16" rx="2" fill="#e8553e" ${sw}/><rect x="15" y="34" width="8" height="8" rx="1" fill="#bfe3f0" ${sw}/><rect x="41" y="34" width="8" height="8" rx="1" fill="#bfe3f0" ${sw}/>`);
-function vHome(){const groups=[['pan','Despensa'],['leg','Legumes'],['ver','Verduras'],['pro','Proteínas'],['fru','Frutas']];
+function vHome(){const groups=[['pan','Despensa'],['leg','Legumes'],['ver','Verduras'],['pro','Proteínas'],['mer','Mercearia'],['fru','Frutas']];
  const keysOf=g=>g==='pan'?Object.keys(PAN):Object.keys(I).filter(k=>I[k].cat===g);const ks=keysOf(S.ht);
  return `<h1>O que você já tem em casa?</h1><p class="lead">O que você marcar aqui sai da lista de compras e do gasto da semana. Receitas que usam esses itens aparecem primeiro.</p>
  <div class="flt">${groups.map(([k,n])=>{const t=keysOf(k).filter(x=>S.home.includes(x)).length;return `<button class="chip plain" type="button" data-ht="${k}" aria-pressed="${S.ht===k}">${n}${t?' · '+t:''}</button>`}).join('')}</div>
  <div class="row">${ks.map(k=>`<button class="chip${PAN[k]?' plain':''}" type="button" data-h="${k}" aria-pressed="${S.home.includes(k)}">${PAN[k]?'':`<i style="background:${I[k].c}"></i>`}${nameOf(k)}</button>`).join('')}</div>
  <p class="note">${S.home.length?pl(S.home.length,'item','itens')+' em casa: '+S.home.map(k=>nameOf(k).toLowerCase()).join(', ')+'.':'Nada marcado ainda. Se não tiver nada, é só seguir.'} O app considera que a quantidade que você tem dá para a semana.</p>`}
 const TAGS={rapido:'Rápido',eco:'Econômico',leve:'Leve',marmita:'Rende marmita'};
-const HEAVY=['carne','linguica','lombo','sobrecoxa','patinho'],MAR=[1,3,5,6,9,10,12,14,16,18,20,26];
+const HEAVY=['carne','linguica','lombo','sobrecoxa','patinho','acem','calabresa','bacon','presunto'],MAR=[1,3,5,6,9,10,12,14,16,18,20,26,27,28,29,32,34,35,38,40];
 const tagsOf=(r,id)=>{const t=[];if(r.t<=25)t.push('rapido');if(rcost(r)/S.p<=5.5)t.push('eco');
  if(!Object.keys(r.i).some(k=>HEAVY.includes(k)))t.push('leve');if(MAR.includes(id))t.push('marmita');return t};
 const shop=c=>sv('0 0 64 64',`<path d="M8 26h48v30H8z" fill="#fff" ${sw}/><path d="M6 14h52l-4 14H10z" fill="${c}" ${sw}/><path d="M19 14l-2 14M32 14v14M45 14l2 14" ${sw}/><rect x="14" y="36" width="14" height="20" rx="2" fill="#ffd27a" ${sw}/><rect x="34" y="36" width="16" height="11" rx="2" fill="#bfe3f0" ${sw}/><circle cx="40" cy="22" r="0"/>`);
@@ -434,7 +455,7 @@ function calc(c,dc,cal){cal=cal||S.cal;if(!S.plan||S.plan.some(id=>!c.find(x=>x.
 const colsOf=o=>{const ks=Object.keys(o.i||o.f);return ks.length?ks.map(k=>I[k].c):['#f2c46b']};
 function card(x,isD){const o=isD?x.d:x.r,on=isD?S.ds.includes(x.id):S.plan.includes(x.id);
  const aps=[...new Set(o.ap.find(a=>a.split('+').filter(Boolean).every(b=>S.ap.includes(b))).split('+').filter(Boolean))];
- const ingl=Object.entries(isD?o.f:o.i).map(([k,q])=>`<li>${ingTxt(k,q*S.p)}${S.home.includes(k)?' <b>(tem em casa)</b>':''}</li>`).join('')+`<li>${isD?'Mais: '+o.e:'Arroz, alho, azeite e sal a gosto'}</li>`;
+ const ingl=Object.entries(isD?o.f:o.i).map(([k,q])=>`<li>${ingTxt(k,q*S.p)}${S.home.includes(k)?' <b>(tem em casa)</b>':''}</li>`).join('')+`<li>${isD?'Mais: '+o.e:(o.e||'Arroz, alho, azeite e sal a gosto')}</li>`;
  const fav=!isD&&S.fav.includes(x.id);const tags=isD?[]:tagsOf(o,x.id);
  return `<article class="rc${on?' in':''}"><div class="rh"><div class="th">${dish(o.v,colsOf(o))}</div><div><h4>${o.n}</h4><div class="meta">${o.t} min · <b>${brl((isD?dcost(o):rcost(o))/S.p)} por pessoa</b> · ${brl(isD?dcost(o):rcost(o))} ${isD?'a receita':'a refeição'}</div>
  ${isD?'':`<div class="tags">${x.h?'<span class="tag t-casa">Usa o que você tem</span>':''}${tags.map(t=>`<span class="tag t-${t}">${TAGS[t]}</span>`).join('')}</div>`}
@@ -445,7 +466,7 @@ function card(x,isD){const o=isD?x.d:x.r,on=isD?S.ds.includes(x.id):S.plan.inclu
  ${!isD&&x.miss.length?`<div class="miss">Fora da sua lista: ${x.miss.map(k=>I[k].n.toLowerCase()).join(', ')}</div>`:''}
  <details><summary>Ver receita para ${pl(S.p,'pessoa','pessoas')}</summary><ul>${ingl}</ul><ol>${o.s.map(s=>`<li>${s}</li>`).join('')}</ol></details></article>`}
 function shopRows(T){const all={};for(const a of[T.aP,T.aF])for(const k in a)all[k]=(all[k]||0)+a[k];const f=M[S.m].f;
- const rows=[];['leg','ver','pro','fru'].forEach(cat=>Object.keys(all).filter(k=>I[k].cat===cat&&!S.home.includes(k)).forEach(k=>rows.push({k,g:CAT[cat],n:I[k].n,q:qtxt(k,all[k]),v:cost(k,all[k]),c:I[k].c})));
+ const rows=[];['leg','ver','pro','mer','fru'].forEach(cat=>Object.keys(all).filter(k=>I[k].cat===cat&&!S.home.includes(k)).forEach(k=>rows.push({k,g:CAT[cat],n:I[k].n,q:qtxt(k,all[k]),v:cost(k,all[k]),c:I[k].c})));
  Object.keys(PAN).filter(k=>!S.home.includes(k)).forEach(k=>rows.push({k,g:'Despensa',n:PAN[k][0],q:'',v:PAN[k][1]*S.p*f*T.N/7}));
  if(T.extra)rows.push({k:'extra',g:'Despensa',n:'Para as sobremesas',q:[...new Set(T.dsIds.map(id=>D[id].e))].join('; '),v:T.extra});
  rows.all=all;return rows}
@@ -550,7 +571,7 @@ function calClick(d){
 function prices(){const ks=[...new Set(Object.keys(I).filter(k=>I[k].cat!=='fru'||S.fr.includes(k)))];const own=(S.px[S.m]||{});
  return `<div class="grpbar"><b style="color:var(--ink)">Preços do ${M[S.m].n}</b><button class="link" type="button" data-pe="0">Pronto</button></div>
  <p class="note" style="margin-top:0">Digite o preço que você viu na gôndola, no site ou no encarte. O app guarda e usa nas contas. ${nReal(S.m)?`Os marcados “site” vêm do site do ${M[S.m].n} (${REAL[S.m].loja}), atualizados toda semana. `:S.m==='dom'&&nReal('sav')?`Sem preço digitado, o app usa o preço do Savegnago (loja 44) + ${DOM_PCT}%. `:''}Apague um valor para voltar ao preço ${nReal(S.m)?'do site ou ':''}estimado.</p>
- <div class="list">${['leg','ver','pro','fru'].map(cat=>{const l=ks.filter(k=>I[k].cat===cat);return l.length?`<h5>${CAT[cat]}</h5>`+l.map(k=>`<div class="li"><span><span class="dot" style="background:${I[k].c}"></span>${I[k].n}<br><small class="${own[k]!=null||real(k)?'own':'est'}" ${real(k)&&own[k]==null?`title="${real(k).n}"`:''}>${own[k]!=null?'seu preço':real(k)?'site · '+dtReal():viaSav(k)?'Savegnago +'+DOM_PCT+'%':'estimado'}</small></span>
+ <div class="list">${['leg','ver','pro','mer','fru'].map(cat=>{const l=ks.filter(k=>I[k].cat===cat);return l.length?`<h5>${CAT[cat]}</h5>`+l.map(k=>`<div class="li"><span><span class="dot" style="background:${I[k].c}"></span>${I[k].n}<br><small class="${own[k]!=null||real(k)?'own':'est'}" ${real(k)&&own[k]==null?`title="${real(k).n}"`:''}>${own[k]!=null?'seu preço':real(k)?'site · '+dtReal():viaSav(k)?'Savegnago +'+DOM_PCT+'%':'estimado'}</small></span>
  <label class="pl">R$ <input class="pin" inputmode="decimal" data-px="${k}" value="${pr(k).toFixed(2).replace('.',',')}" aria-label="Preço de ${I[k].n}"> <small>/${I[k].u==='un'?(UL[k]?UL[k][0]:'un'):I[k].u}</small></label></div>`).join(''):''}).join('')}</div>`}
 let lastTotal=null,conf=false;
 // faixa de orçamento (usada em Semana)
@@ -666,7 +687,7 @@ const stopT=()=>{clearInterval(tm.iv);tm.iv=null};
 function openCook(code){cook={d:code[0]==='d',id:+code.slice(1),s:0};stopT();tm.left=0;drawCook()}
 function drawCook(){if(!cook){ckEl.innerHTML='';ckEl.hidden=true;return}ckEl.hidden=false;const o=cook.d?D[cook.id]:R[cook.id],n=o.s.length,s=cook.s;
  const txt=s?o.s[s-1]:'',secs=s?secsOf(txt):0;if(!tm.iv&&!tm.left)tm.total=secs;
- const ing=Object.entries(cook.d?o.f:o.i).map(([k,q])=>`<li>${ingTxt(k,q*S.p)}</li>`).join('')+`<li>${cook.d?o.e:'Arroz, alho, azeite e sal'}</li>`;
+ const ing=Object.entries(cook.d?o.f:o.i).map(([k,q])=>`<li>${ingTxt(k,q*S.p)}</li>`).join('')+`<li>${cook.d?o.e:(o.e||'Arroz, alho, azeite e sal')}</li>`;
  ckEl.innerHTML=`<header><b style="font:700 18px/1.2 'Baloo 2',sans-serif">${o.n}</b><button class="x" type="button" data-ca="close">Fechar</button></header>
  <div class="body"><div class="cdots">${Array.from({length:n+1},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>
  ${s?`<div class="sn">Passo ${s} de ${n}</div><p class="st">${txt}</p>`:`<div class="pic">${dish(o.v,colsOf(o))}</div><div class="sn">Antes de começar · para ${pl(S.p,'pessoa','pessoas')}</div><p class="st" style="font-size:18px">Separe os ingredientes:</p><ul class="cing">${ing}</ul>`}
