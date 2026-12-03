@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio da Semana</title>
+<meta name="theme-color" content="#e8553e">
+<meta name="description" content="Monte o cardápio da semana e a lista de compras.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cardápio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* VOICE: carinhoso e prático, como um caderno de receitas de quem cozinha toda semana
+   IDEA: um app de cozinheiro de verdade, com figurinhas desenhadas de pratos, panelas e frutas
+   PICTURE: cada prato, eletrodoméstico e fruta ganha um desenho próprio feito em SVG, com contorno marrom
+   COLOUR and TYPE: pêssego no fundo, coral de tomate como cor principal, verde-folha de apoio, amarelo-manteiga de acento; Baloo 2 + Nunito
+   LAYOUT: coluna de 430px em moldura de celular, progresso no topo, abas no cardápio, botões fixos embaixo */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffdcc4,#170f0d);--app:light-dark(#fffaf5,#221916);--ink:light-dark(#3b2a22,#f6ebe2);
+--mut:light-dark(#8a7062,#bba596);--line:light-dark(#f1e0d2,#3d2f29);--soft:light-dark(#fff0e3,#2f241f);
+--tile:light-dark(#ffeede,#f3e2d2);--red:light-dark(#e8553e,#f2735d);--leaf:light-dark(#3f9a5a,#62c07f);--but:#f6c445}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--app)}
+@media(min-width:520px){.app{height:calc(100dvh - 48px);margin:24px auto;border-radius:34px;overflow:hidden;box-shadow:0 24px 50px rgba(90,40,20,.3),0 0 0 10px light-dark(#3b2a22,#000)}}
+svg{display:block;width:100%;height:100%}
+header{padding:16px 20px 12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font:700 21px/1 'Baloo 2',sans-serif;color:var(--red)}
+.brand i{width:34px;height:28px;display:block}
+.stepn{font-size:13px;color:var(--mut);white-space:nowrap}
+.bar{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
+.bar i{height:6px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--red)}
+main{flex:1;overflow-y:auto;padding:14px 20px 28px}
+h1{font:700 31px/1.08 'Baloo 2',sans-serif;margin:0 0 6px;text-wrap:balance}
+h3{font:700 22px/1.1 'Baloo 2',sans-serif;margin:22px 0 10px}
+.lead{color:var(--mut);margin:0 0 18px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.view{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--but);outline-offset:2px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft);border:2.5px solid transparent;border-radius:22px;padding:14px;margin-bottom:12px}
+.opt .ic{width:72px;height:64px;flex:none;background:var(--tile);border-radius:16px;padding:6px}
+.opt b{display:block;font:700 22px/1.1 'Baloo 2',sans-serif}.opt span{color:var(--mut);font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--red);background:light-dark(#ffe6dd,#3b231d)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:24px;margin:20px 0 10px}
+.stepper button{width:64px;height:64px;border-radius:50%;border:0;background:var(--soft);font-size:30px;font-weight:700}
+.big{font:700 78px/1 'Baloo 2',sans-serif;min-width:2ch;text-align:center;color:var(--red)}
+.plates{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px auto 0;max-width:300px}
+.plates i{width:44px;height:36px;display:block;background:var(--tile);border-radius:12px;padding:3px}
+.money{font:700 56px/1 'Baloo 2',sans-serif;color:var(--red);text-align:center;margin:18px 0 4px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--app);border-radius:999px;padding:8px 14px 8px 9px;min-height:44px;font-size:15px;font-weight:600}
+.chip i{width:16px;height:16px;border-radius:50%;border:2px solid #4a3428;flex:none}
+.chip.plain{padding-left:14px}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:16px;padding:4px;margin:0 0 16px}
+.tabs button{border:0;background:none;border-radius:12px;min-height:44px;font-weight:700;font-size:14px;padding:4px}
+.tabs button[aria-selected=true]{background:var(--app);color:var(--red);box-shadow:0 2px 6px rgba(90,40,20,.12)}
+.grpbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.link{border:0;background:none;color:var(--leaf);font-weight:700;min-height:44px;padding:0 4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ap,.fr{background:var(--soft);border:2.5px solid transparent;border-radius:20px;padding:10px;text-align:center;position:relative}
+.ap .ic{height:76px;background:var(--tile);border-radius:14px;padding:6px;margin-bottom:8px}
+.ap b{display:block;font-size:15px}.ap span{font-size:12.5px;color:var(--mut)}
+.fr .ic{height:62px;background:var(--tile);border-radius:14px;padding:4px;margin-bottom:6px}
+.fr b{display:block;font-size:13.5px;line-height:1.2}.fr span{font-size:12px;color:var(--mut);white-space:nowrap}
+.ap[aria-pressed=true],.fr[aria-pressed=true]{border-color:var(--leaf);background:light-dark(#e6f4ea,#1d3326)}
+.ap[aria-pressed=true]::after,.fr[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--leaf);color:#fff;font-weight:700;font-size:14px;line-height:24px}
+.ep{position:absolute;top:6px;left:6px;background:var(--but);color:#3b2a22;font-size:11px;font-weight:700;border-radius:8px;padding:1px 6px}
+.warn{background:light-dark(#fff3cf,#3a3017);border-radius:14px;padding:10px 12px;font-size:14px;margin:12px 0}
+footer{display:flex;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:var(--app)}
+footer button{flex:1;min-height:54px;border-radius:18px;border:0;font:700 18px/1 'Baloo 2',sans-serif}
+#back{background:var(--soft);flex:.6}#next{background:var(--red);color:#fff;box-shadow:0 4px 0 light-dark(#b93d2a,#a53a29)}
+#next:disabled{opacity:.4;cursor:not-allowed}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.sum span{background:var(--soft);border-radius:10px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.budget{background:var(--soft);border-radius:22px;padding:16px;margin-bottom:14px}
+.bt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bt b{font:700 30px/1 'Baloo 2',sans-serif;white-space:nowrap}.bt span{color:var(--mut);font-size:14px;white-space:nowrap}
+.meter{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:10px 0 8px;display:flex}
+.meter i{display:block;height:100%;transition:width .3s}
+.meter .a{background:var(--leaf)}.meter .b{background:var(--but)}.meter .c{background:#c9a68c}.meter.over .a,.meter.over .b{background:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-bottom:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.vez{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;font-size:15px}
+.vez div{display:flex;align-items:center;gap:6px}
+.vez button{width:44px;height:44px;border-radius:14px;border:0;background:var(--soft);font-size:20px;font-weight:700}
+.vez output{min-width:2ch;text-align:center;font-weight:700}
+.rc{border:2px solid var(--line);border-radius:22px;padding:12px;margin-bottom:12px;background:var(--app)}
+.rc.in{border-color:var(--leaf);background:light-dark(#f4fbf6,#1f2a22)}
+.rh{display:flex;gap:12px;align-items:center}
+.th{width:92px;height:74px;flex:none;background:var(--tile);border-radius:16px;padding:4px}
+.rh h4{margin:0;font-size:16.5px;line-height:1.25}
+.meta{font-size:13px;color:var(--mut);margin-top:3px}
+.tog{margin-top:8px;border:2px solid var(--line);background:var(--app);border-radius:12px;padding:5px 12px;font-size:13.5px;font-weight:700;min-height:40px;white-space:nowrap}
+.tog[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.miss{font-size:13px;color:var(--red);margin-top:8px}
+.aps{display:flex;gap:4px;margin-top:4px}.aps i{width:24px;height:24px;display:block;background:var(--tile);border-radius:6px;padding:1px}
+details{margin-top:6px}summary{cursor:pointer;font-weight:700;color:var(--leaf);min-height:40px;display:flex;align-items:center}
+details ul,details ol{margin:4px 0 8px;padding-left:22px;font-size:15px}details li{margin:3px 0}
+.list{border-radius:18px;background:var(--soft);padding:4px 14px;margin-bottom:12px}
+.list h5{margin:10px 0 2px;font-size:13px;color:var(--mut);font-weight:700}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li:last-child{border:0}.li em{font-style:normal;color:var(--mut);white-space:nowrap}.li b{font-weight:700;white-space:nowrap;text-align:right}
+.li .dot{width:12px;height:12px;border-radius:50%;border:2px solid #4a3428;display:inline-block;margin-right:7px;vertical-align:-1px}
+.li.tot{font-weight:700;font-size:17px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border:0;border-radius:18px;padding:12px 14px;margin-bottom:8px;min-height:60px}
+.srow .ic{width:44px;height:44px;flex:none;background:var(--tile);border-radius:12px;padding:4px}
+.srow small{display:block;font-size:12.5px;color:var(--mut);font-weight:700}
+.srow strong{display:block;font-size:15.5px;line-height:1.3}
+.srow .ed{margin-left:auto;color:var(--leaf);font-weight:700;font-size:14px;flex:none}
+.preview{background:light-dark(#e6f4ea,#1d3326);border-radius:18px;padding:14px;margin-top:12px;font-size:15px}
+.preview b{font:700 24px/1.1 'Baloo 2',sans-serif;color:var(--leaf);display:block}
+.flt{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.flt .chip{flex:none;padding:6px 13px;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.t-rapido{background:light-dark(#dff0fa,#1c3440);color:light-dark(#1f6b8f,#8fd0ee)}.t-eco{background:light-dark(#fff1c2,#3d3317);color:light-dark(#8a6400,#f6c445)}
+.t-leve{background:light-dark(#e3f4e7,#1d3326);color:light-dark(#2d7a45,#7fd39b)}.t-marmita{background:light-dark(#fde3dc,#3b231d);color:light-dark(#b93d2a,#f2735d)}
+.sug{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sug button{text-align:left;border:2px solid var(--leaf);background:var(--app);color:var(--ink);border-radius:12px;padding:8px 12px;min-height:44px;font-size:14px}
+.sug button em{font-style:normal;color:var(--mut)}
+.app{position:relative}
+.tabs.t4{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs.t4 button{font-size:12.5px;line-height:1.15}
+.t-casa{background:light-dark(#efe4fb,#2e2440);color:light-dark(#6a3fa0,#c9a8f0)}
+.delta{display:inline-block;margin-left:8px;font:700 14px/1 Nunito,sans-serif;padding:4px 8px;border-radius:8px;vertical-align:middle;animation:fade 2.4s forwards}
+.delta.up{background:#fde3dc;color:#b93d2a}.delta.down{background:#e3f4e7;color:#2d7a45}@keyframes fade{0%,75%{opacity:1}100%{opacity:0}}
+.pop{animation:pop .35s ease-out}@keyframes pop{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.pop,.delta,.cook{animation:none}.delta{opacity:1}}
+.rh{align-items:flex-start}.rh>div:nth-child(2){flex:1}
+.fav{border:0;background:none;width:44px;height:44px;flex:none;margin:-8px -8px 0 0;font-size:24px;color:var(--red);line-height:1}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.acts .tog{margin-top:0}
+.surp{width:100%;min-height:52px;border-radius:16px;border:0;background:var(--but);color:#3b2a22;font:700 17px/1 'Baloo 2',sans-serif;margin-bottom:14px;box-shadow:0 3px 0 #d9a520}
+.day{background:var(--soft);border-radius:18px;padding:10px 12px 12px;margin-bottom:8px}.day h4{margin:0;font:700 17px/1.2 'Baloo 2',sans-serif}
+.meal{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--app);border-radius:14px;padding:6px 8px;margin-top:6px;min-height:54px}
+.meal .th{width:56px;height:44px;border-radius:10px;padding:2px}.meal small{display:block;font-size:12px;color:var(--mut);font-weight:700}
+.meal>span:last-child{font-size:14.5px;line-height:1.25}.meal.free{opacity:.65}.meal.free .th{background:none;border:2px dashed var(--line)}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 4px}
+.ck{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:9px 0;font-size:15px;min-height:50px}
+.ck .box{width:26px;height:26px;border-radius:8px;border:2.5px solid var(--leaf);flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.ck[aria-pressed=true] .box{background:var(--leaf)}.ck[aria-pressed=true] .nm{text-decoration:line-through;color:var(--mut)}
+.ck .nm{flex:1}.ck em{font-style:normal;color:var(--mut)}.ck b{white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid #4a3428;display:inline-block;margin-right:7px;vertical-align:-1px}
+.cook{position:absolute;inset:0;background:var(--app);z-index:5;display:flex;flex-direction:column;animation:in .25s ease-out}
+.cook[hidden]{display:none}
+.cook header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:2px solid var(--line)}
+.cook .x{min-height:44px;border:0;background:var(--soft);border-radius:12px;padding:0 14px;font-weight:700;flex:none}
+.cook .body{flex:1;overflow-y:auto;padding:18px 20px}
+.cook .pic{height:160px;background:var(--tile);border-radius:22px;padding:10px;margin-bottom:14px}
+.cdots{display:flex;gap:5px;margin-bottom:16px}.cdots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.cdots i.on{background:var(--leaf)}
+.cook .sn{font-size:14px;color:var(--mut);font-weight:700}.cook .st{font-size:23px;line-height:1.4;margin:6px 0 18px;font-weight:600}
+.cing{font-size:18px;padding-left:22px;margin:0}.cing li{margin:6px 0}
+.timer{background:var(--soft);border-radius:22px;padding:16px;text-align:center}
+.timer .t{font:700 56px/1 'Baloo 2',sans-serif;color:var(--red);margin-bottom:12px}.timer .t.done{color:var(--leaf)}
+.timer button{min-height:48px;border-radius:14px;border:2px solid var(--line);padding:0 18px;font-weight:700;margin:4px;background:var(--app)}
+.timer .go{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.cook footer #cprev{background:var(--soft);flex:.6}.cook footer #cnext{background:var(--leaf);color:#fff;box-shadow:0 4px 0 #2d7a45}
+.hb{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--soft);color:var(--red);border-radius:12px;min-height:40px;padding:0 12px;font-weight:700;font-size:14px}
+.hb svg{width:18px;height:18px}
+header .stepn{margin-top:10px}
+.calnav{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.calnav button{width:44px;height:44px;flex:none;border-radius:12px;border:0;background:var(--soft);font-size:22px;font-weight:700}
+.calnav select{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--app);color:var(--ink);font:700 16px Nunito,sans-serif;padding:0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{text-align:center;font-size:12px;color:var(--mut);font-weight:700;padding:2px 0}
+.cal .d{min-height:48px;border:2px solid transparent;background:var(--soft);border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-weight:700;font-size:15px}
+.cal .d.out{visibility:hidden}.cal .d.today{background:light-dark(#ffe6dd,#3b231d);color:var(--red)}
+.cal .d[aria-pressed=true]{border-color:var(--red);background:var(--app)}
+.cal .dots{display:flex;gap:2px;height:7px}.cal .dots i{width:6px;height:6px;border-radius:50%}
+.daypanel{margin-top:14px;background:var(--soft);border-radius:22px;padding:14px}
+.daypanel h4{margin:0 0 4px;font:700 20px/1.2 'Baloo 2',sans-serif}
+.slot{display:flex;align-items:center;gap:10px;background:var(--app);border-radius:16px;padding:8px;margin-top:8px;flex-wrap:wrap}
+.slot>span:nth-child(2){flex:1;min-width:120px}
+.slot .th{width:56px;height:44px;border-radius:10px;padding:2px;flex:none}
+.slot .th.empty{background:none;border:2px dashed var(--line)}
+.slot .fth{display:flex;gap:1px}.slot .fth i{flex:1;display:block}
+.slot .lb{font-size:12px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:5px}.slot .lb i{width:8px;height:8px;border-radius:50%}
+.slot .nm{display:block;font-size:14.5px;line-height:1.25}
+.slot .sa{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.mini{min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--app);font-size:13px;font-weight:700;padding:0 10px}
+.mini.pri{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.picker{background:var(--app);border-radius:16px;padding:10px 12px;margin-top:6px;border:2px solid var(--leaf)}
+.picker h5{margin:10px 0 2px;font-size:13px;color:var(--mut)}
+.picker .fr .ic{height:48px}
+.pk{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 0;min-height:52px;font-size:14.5px;line-height:1.25}
+.pk .th{width:52px;height:40px;border-radius:8px;padding:2px;flex:none}
+.calacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pl{display:flex;align-items:center;gap:4px;white-space:nowrap;font-weight:700}.pl small{color:var(--mut);font-weight:600}
+.pin{width:84px;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--app);color:var(--ink);font:600 16px Nunito,sans-serif;padding:0 8px;text-align:right}
+.own{color:var(--leaf);font-weight:700}.est{color:var(--mut)}
+.copy{width:100%;min-height:50px;border-radius:16px;border:2px solid var(--leaf);background:var(--app);color:var(--leaf);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><span class="brand"><i id="logo"></i>Cardápio da Semana</span><button class="hb" id="calbtn" type="button" aria-label="Abrir calendário"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Calendário</button></div>
+    <div class="stepn" id="stepn"></div><div class="bar" id="bar"></div>
+  </header>
+  <main id="main"></main>
+  <footer><button id="back" type="button">Voltar</button><button id="next" type="button">Próximo</button></footer>
+  <div class="cook" id="cook" hidden></div>
+</div>
+<script>
+{
+const A='#4a3428',sw=`stroke="${A}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const sv=(vb,x)=>`<svg viewBox="${vb}" aria-hidden="true">${x}</svg>`;
+const M={sav:{n:'Savegnago',f:.98,d:'Média de preços estimada um pouco abaixo'},dom:{n:'Dom Olívio',f:1.03,d:'Média de preços estimada um pouco acima'}};
+const CAT={leg:'Legumes',ver:'Verduras',pro:'Proteínas',fru:'Frutas'};
+const I={};const add=(cat,a)=>a.forEach(([k,n,u,p,c])=>I[k]={n,cat,u,p,c});
+add('leg',[['cenoura','Cenoura','kg',5.5,'#f08a24'],['batata','Batata','kg',6.5,'#e8c77a'],['tomate','Tomate','kg',8.9,'#e2412f'],['cebola','Cebola','kg',6,'#f1e1c6'],
+['abobrinha','Abobrinha','kg',7.5,'#6aa84f'],['chuchu','Chuchu','kg',5,'#a9d18e'],['beterraba','Beterraba','kg',6.5,'#9b1b4a'],['abobora','Abóbora cabotiá','kg',5.9,'#f2a33a'],
+['berinjela','Berinjela','kg',8.9,'#5b2a6e'],['pimentao','Pimentão','kg',12.9,'#3f8f3a'],['mandioca','Mandioca','kg',6.9,'#f3e1b0'],['batatadoce','Batata-doce','kg',6.5,'#c96a3c'],
+['vagem','Vagem','kg',13.9,'#4f9a3d'],['milho','Milho verde','un',2.5,'#f6d13b'],['quiabo','Quiabo','kg',12.9,'#5e9e3f'],['mandioquinha','Mandioquinha','kg',14.9,'#f5d88a']]);
+add('ver',[['alface','Alface','un',4,'#8cc65a'],['couve','Couve','maço',4.5,'#2f7d32'],['brocolis','Brócolis','maço',9,'#3d8b3d'],['espinafre','Espinafre','maço',6.5,'#2e6b35'],
+['rucula','Rúcula','maço',4.5,'#4c9a3a'],['repolho','Repolho','un',7,'#b8d98a'],['couveflor','Couve-flor','un',9.9,'#f2ecd8'],['agriao','Agrião','maço',4.5,'#3f8f3f'],
+['acelga','Acelga','un',6,'#cfe6a8'],['cheiro','Cheiro-verde','maço',3,'#3a9a4a']]);
+add('pro',[['frango','Peito de frango','kg',22.9,'#f3d2b3'],['sobrecoxa','Coxa e sobrecoxa','kg',14.9,'#d9a070'],['carne','Carne moída','kg',39.9,'#8a3b2a'],
+['patinho','Patinho em cubos','kg',47.9,'#9c3d2d'],['lombo','Lombo suíno','kg',29.9,'#e7a58e'],['ovos','Ovos','un',1.25,'#ffd84d'],['linguica','Linguiça toscana','kg',26.9,'#b8503a'],
+['tilapia','Filé de tilápia','kg',54.9,'#f4ece0'],['atum','Atum em lata','un',9.9,'#d29b80'],['feijao','Feijão carioca','kg',8.5,'#7a4a2e'],['lentilha','Lentilha','kg',14.9,'#b87a3a'],['grao','Grão-de-bico','kg',16.9,'#d9b26f']]);
+add('fru',[['banana','Banana prata','kg',6.9,'#f5d547'],['manga','Manga palmer','un',3.9,'#f4a531'],['abacaxi','Abacaxi','un',8.9,'#f2c230'],['melancia','Melancia','kg',3.5,'#e8455a'],
+['uva','Uva niágara','kg',14.9,'#8a5aa6'],['mamao','Mamão formosa','kg',6.9,'#f58b3c'],['pessego','Pêssego','kg',17.9,'#f6a07a'],['lichia','Lichia','kg',24.9,'#d9435a'],
+['maracuja','Maracujá','kg',11.9,'#f1d046'],['maca','Maçã gala','kg',11.9,'#d93a3a'],['laranja','Laranja pera','kg',4.5,'#f39a1e'],['melao','Melão amarelo','kg',6.9,'#f3d75a'],
+['ameixa','Ameixa','kg',16.9,'#7a2a4a'],['morango','Morango','un',9.9,'#e33b48']]);
+// forma do desenho, quantidade por pessoa na semana, da época em dezembro
+const FS={banana:['banana',600,0],manga:['manga',1.5,1],abacaxi:['abacaxi',.3,1],melancia:['melancia',1000,1],uva:['uva',250,1],mamao:['mamao',500,0],pessego:['round',250,1],
+lichia:['uva',150,1],maracuja:['round',200,1],maca:['round',400,0],laranja:['round',800,0],melao:['oval',500,1],ameixa:['round',200,1],morango:['morango',.3,0]};
+const UL={ovos:['ovo','ovos'],atum:['lata','latas'],milho:['espiga','espigas'],morango:['bandeja','bandejas'],manga:['unidade','unidades'],abacaxi:['unidade','unidades']};
+const AP={fogao:['Fogão','Panela e frigideira'],forno:['Forno','Assados e gratinados'],airfryer:['Air fryer','Rápido e sem óleo'],micro:['Micro-ondas','Cozidos rápidos'],pressao:['Panela de pressão','Feijão, sopas, carnes'],liquid:['Liquidificador','Cremes, sucos, mousses']};
+const APS={
+fogao:`<path d="M16 16v-6h14v6" fill="#e8553e" ${sw}/><path d="M34 16v-4h14v4" fill="#f6c445" ${sw}/><rect x="10" y="22" width="44" height="34" rx="5" fill="#fff" ${sw}/><rect x="8" y="16" width="48" height="7" rx="3" fill="#cfd6dc" ${sw}/><rect x="16" y="33" width="32" height="16" rx="3" fill="#ffd27a" ${sw}/><circle cx="18" cy="28" r="2" fill="${A}"/><circle cx="26" cy="28" r="2" fill="${A}"/><circle cx="38" cy="28" r="2" fill="${A}"/><circle cx="46" cy="28" r="2" fill="${A}"/>`,
+forno:`<rect x="6" y="14" width="52" height="38" rx="6" fill="#fff" ${sw}/><rect x="11" y="21" width="32" height="24" rx="3" fill="#ffb661" ${sw}/><ellipse cx="27" cy="38" rx="10" ry="4" fill="#c97a32" ${sw}/><circle cx="50" cy="25" r="3" fill="#e8553e" ${sw}/><circle cx="50" cy="36" r="3" fill="#e8553e" ${sw}/><path d="M13 52v4M51 52v4" ${sw}/>`,
+airfryer:`<path d="M17 8h30a7 7 0 0 1 7 7v36a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z" fill="#7fc89a" ${sw}/><rect x="15" y="31" width="34" height="20" rx="5" fill="#3f9a5a" ${sw}/><path d="M25 41h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="19" r="5" fill="#fff" ${sw}/><path d="M32 19l2-3" ${sw}/>`,
+micro:`<rect x="5" y="16" width="54" height="34" rx="5" fill="#fff" ${sw}/><rect x="10" y="21" width="33" height="24" rx="3" fill="#bfe3f0" ${sw}/><ellipse cx="26" cy="40" rx="10" ry="3" fill="#fff" ${sw}/><path d="M50 23h3M50 29h3M50 35h3" ${sw}/><rect x="48" y="40" width="6" height="5" rx="1" fill="#e8553e"/>`,
+pressao:`<path d="M26 12q-3-4 0-8M38 12q-3-4 0-8" fill="none" stroke="#c9b6a8" stroke-width="2.5" stroke-linecap="round"/><path d="M12 30h40v18a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#cfd6dc" ${sw}/><path d="M9 31a23 11 0 0 1 46 0z" fill="#e6eaee" ${sw}/><path d="M32 20v-3" ${sw}/><circle cx="32" cy="15" r="3" fill="#e8553e" ${sw}/><path d="M53 26h8" stroke="${A}" stroke-width="5" stroke-linecap="round"/>`,
+liquid:`<path d="M20 8h26l-4 30H24z" fill="#e4f4fa"/><path d="M22 21h22l-2.2 17H24.2z" fill="#f08aa0"/><path d="M20 8h26l-4 30H24z" fill="none" ${sw}/><path d="M45 13h6v14h-7" fill="none" ${sw}/><rect x="17" y="38" width="32" height="18" rx="5" fill="#e8553e" ${sw}/><circle cx="33" cy="47" r="3.5" fill="#fff" ${sw}/>`};
+const apIcon=k=>sv('0 0 64 64',APS[k]);
+const fruit=k=>{const c=I[k].c,s=FS[k][0];const leaf=`<path d="M33 17q8-7 15 0q-8 6-15 0z" fill="#5cb85c" ${sw}/>`;const sh=`<ellipse cx="25" cy="30" rx="4" ry="3" fill="#fff" opacity=".55"/>`;
+ const m={round:`<path d="M32 19q1-7 6-10" fill="none" ${sw}/>${leaf}<circle cx="32" cy="37" r="18" fill="${c}" ${sw}/>${sh}`,
+ oval:`<ellipse cx="32" cy="36" rx="23" ry="16" fill="${c}" ${sw}/><path d="M18 30q14-6 28 0M16 38q16 6 32 0" fill="none" stroke="${A}" stroke-width="1.5" opacity=".5"/>${sh}`,
+ banana:`<path d="M12 18c3 24 26 34 44 24-2-5-6-5-9-3-13 6-27-2-30-21z" fill="${c}" ${sw}/><path d="M12 18l-2-6" ${sw}/><path d="M20 26q8 12 22 13" fill="none" stroke="${A}" stroke-width="1.5" opacity=".5"/>`,
+ manga:`${leaf}<path d="M20 22c10-10 32-4 30 15s-18 22-28 15S12 30 20 22z" fill="${c}" ${sw}/><ellipse cx="40" cy="28" rx="7" ry="5" fill="#e8553e" opacity=".45"/>`,
+ abacaxi:`<path d="M32 26l-6-14 6 6 0-12 4 12 6-6-4 14z" fill="#4caf50" ${sw}/><ellipse cx="32" cy="42" rx="14" ry="17" fill="${c}" ${sw}/><path d="M22 34l18 18M22 46l14-14M28 28l14 14M42 36l-14 14" stroke="${A}" stroke-width="1.5" opacity=".5"/>`,
+ melancia:`<path d="M6 26h52a26 26 0 0 1-52 0z" fill="#3f9a5a" ${sw}/><path d="M11 26h42a21 21 0 0 1-42 0z" fill="${c}"/><g fill="${A}"><ellipse cx="22" cy="34" rx="1.6" ry="2.4"/><ellipse cx="32" cy="38" rx="1.6" ry="2.4"/><ellipse cx="42" cy="34" rx="1.6" ry="2.4"/><ellipse cx="27" cy="44" rx="1.6" ry="2.4"/><ellipse cx="37" cy="44" rx="1.6" ry="2.4"/></g>`,
+ uva:`<path d="M32 16q2-6 8-8" fill="none" ${sw}/>${[[24,24],[34,24],[44,24],[29,33],[39,33],[34,42],[24,42],[44,42],[34,51]].map(([x,y])=>`<circle cx="${x-2}" cy="${y}" r="6.5" fill="${c}" ${sw}/>`).join('')}`,
+ mamao:`<ellipse cx="32" cy="34" rx="16" ry="25" fill="#9ccc65" ${sw}/><ellipse cx="32" cy="34" rx="12" ry="21" fill="${c}"/><g fill="${A}"><circle cx="30" cy="30" r="2"/><circle cx="34" cy="34" r="2"/><circle cx="30" cy="38" r="2"/><circle cx="34" cy="42" r="2"/><circle cx="33" cy="26" r="2"/></g>`,
+ morango:`<path d="M17 24c0-7 30-7 30 0 0 13-9 25-15 28-6-3-15-15-15-28z" fill="${c}" ${sw}/><path d="M22 20l5 4 5-6 5 6 5-4-2 6H24z" fill="#5cb85c" ${sw}/><g fill="#ffe27a"><circle cx="26" cy="31" r="1.3"/><circle cx="36" cy="31" r="1.3"/><circle cx="31" cy="38" r="1.3"/><circle cx="27" cy="44" r="1.3"/><circle cx="36" cy="43" r="1.3"/></g>`};
+ return sv('0 0 64 64',m[s])};
+const blobs=(cols,cx,cy,rx,ry,n,sz)=>{let o='';for(let i=0;i<n;i++){const a=i*2.4,r=Math.sqrt((i+.5)/n),x=(cx+Math.cos(a)*r*rx).toFixed(1),y=(cy+Math.sin(a)*r*ry).toFixed(1),s=(sz*(.8+(i*7%5)/10)).toFixed(1);
+ o+=`<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${(s*.7).toFixed(1)}" transform="rotate(${i*47%180} ${x} ${y})" fill="${cols[i%cols.length]}" stroke="${A}" stroke-width="1.6"/>`}return o};
+const steam=`<path d="M46 20q-4-6 0-12M60 22q-4-6 0-12M74 20q-4-6 0-12" fill="none" stroke="#c9b6a8" stroke-width="2.5" stroke-linecap="round"/>`;
+const greens=['#6dbb4f','#3f9a5a','#9bd06a'];
+function dish(v,cols){const c0=cols[0],rest=cols.length>1?cols.slice(1):cols;const d={
+ prato:`${steam}<ellipse cx="60" cy="64" rx="54" ry="22" fill="#fff" ${sw}/><ellipse cx="60" cy="62" rx="40" ry="14" fill="#f6ede4"/><ellipse cx="82" cy="60" rx="14" ry="7" fill="#fffdf6" ${sw}/><ellipse cx="42" cy="58" rx="18" ry="9" fill="${c0}" ${sw}/>${blobs(rest,64,64,12,6,5,5.5)}`,
+ tigela:`${steam}<path d="M40 86h40" ${sw}/><path d="M12 48h96a48 36 0 0 1-96 0z" fill="#8ecae6" ${sw}/><path d="M20 66q40 10 80 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><ellipse cx="60" cy="48" rx="48" ry="11" fill="${c0}" ${sw}/>${blobs(rest,60,47,34,5,7,5)}`,
+ refratario:`${steam}<rect x="3" y="46" width="114" height="12" rx="5" fill="#f3e6d8" ${sw}/><rect x="10" y="34" width="100" height="44" rx="12" fill="#f3e6d8" ${sw}/><path d="M18 42h84v10a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="${c0}" ${sw}/>${blobs(['#e9a93a','#f6c445',...rest],60,48,34,4,9,5)}`,
+ frigideira:`${steam}<rect x="92" y="52" width="26" height="9" rx="4.5" fill="${A}"/><ellipse cx="52" cy="58" rx="46" ry="25" fill="#5d5652" ${sw}/><ellipse cx="52" cy="56" rx="38" ry="19" fill="${c0}"/>${blobs(rest,52,56,28,12,8,6)}`,
+ saladeira:`${blobs(greens,60,42,40,9,11,10)}${blobs(cols,60,40,30,6,5,5)}<path d="M8 48h104a52 38 0 0 1-104 0z" fill="#fff" ${sw}/><path d="M18 64q42 12 84 0" fill="none" stroke="#e8553e" stroke-width="4" stroke-linecap="round"/>`,
+ taca:`<path d="M60 70v14M44 87h32" ${sw}/><path d="M24 26h72l-9 34a27 12 0 0 1-54 0z" fill="${c0}" ${sw}/><ellipse cx="60" cy="26" rx="36" ry="8" fill="#fff7ea" ${sw}/>${blobs(rest,60,22,24,4,5,5)}`,
+ pudim:`<ellipse cx="60" cy="72" rx="54" ry="16" fill="#fff" ${sw}/><path d="M32 34h56l8 36H24z" fill="#f2c46b" ${sw}/><ellipse cx="60" cy="34" rx="28" ry="6" fill="#a8561e" ${sw}/><path d="M38 37v9M56 39v12M76 37v8" stroke="#a8561e" stroke-width="4" stroke-linecap="round"/>`,
+ caneca:`${steam}<path d="M86 46h6a10 10 0 0 1 0 20h-6" fill="none" stroke="${A}" stroke-width="5"/><rect x="32" y="38" width="56" height="48" rx="9" fill="#e8553e" ${sw}/><path d="M32 42a28 18 0 0 1 56 0z" fill="#b5713a" ${sw}/>${blobs(rest,60,32,16,3,3,5)}`,
+ picole:`<rect x="56" y="66" width="8" height="24" rx="3" fill="#e9c48a" ${sw}/><rect x="36" y="8" width="48" height="62" rx="22" fill="${c0}" ${sw}/><path d="M36 54h48v-2 0 4a14 14 0 0 1-14 14H50a14 14 0 0 1-14-14z" fill="#3f9a5a" ${sw}/><g fill="${A}"><ellipse cx="50" cy="26" rx="1.6" ry="2.4"/><ellipse cx="66" cy="30" rx="1.6" ry="2.4"/><ellipse cx="56" cy="40" rx="1.6" ry="2.4"/><ellipse cx="70" cy="44" rx="1.6" ry="2.4"/></g>`};
+ return sv('0 0 120 96',d[v])}
+const R=[
+{n:'Frango grelhado com legumes salteados',v:'prato',t:30,ap:['fogao','airfryer'],i:{frango:150,abobrinha:80,cenoura:60,cebola:30},s:['Tempere o frango com alho, sal e limão por 10 minutos.','Grelhe na frigideira quente (ou 18 min na air fryer a 200 °C), virando na metade.','Refogue cenoura e abobrinha em tiras com a cebola por 6 a 8 minutos.','Sirva o frango fatiado sobre os legumes.']},
+{n:'Escondidinho de carne moída',v:'refratario',t:50,ap:['forno+fogao','airfryer+fogao'],i:{carne:120,batata:200,cebola:30,tomate:50},s:['Cozinhe as batatas e amasse com um fio de leite e sal.','Refogue cebola e alho, doure a carne e junte o tomate picado; cozinhe 10 minutos.','Faça uma camada de carne no refratário e cubra com o purê.','Leve ao forno a 200 °C por 20 minutos (air fryer: 12 min) até dourar.']},
+{n:'Omelete de espinafre e tomate',v:'frigideira',t:15,ap:['fogao'],i:{ovos:2.5,espinafre:.25,tomate:60,cebola:20},s:['Bata os ovos com sal e pimenta.','Murche o espinafre com a cebola na frigideira com azeite.','Despeje os ovos, espalhe o tomate em cubos e cozinhe em fogo baixo com tampa.','Dobre ao meio e sirva.']},
+{n:'Feijão caseiro com couve refogada',v:'tigela',t:60,ap:['pressao+fogao'],i:{feijao:80,linguica:50,couve:.25,cebola:30},s:['Deixe o feijão de molho por algumas horas e descarte a água.','Cozinhe na pressão com louro por 25 a 30 minutos depois de pegar pressão.','Doure a linguiça com cebola e alho, junte ao feijão e ferva 10 minutos.','Refogue a couve fatiada com alho por 2 minutos e sirva junto.']},
+{n:'Tilápia assada com batata e brócolis',v:'refratario',t:40,ap:['forno','airfryer'],i:{tilapia:160,batata:150,brocolis:.25},s:['Tempere a tilápia com limão, alho e sal.','Forre a assadeira com batatas em rodelas finas e azeite.','Coloque o peixe por cima e o brócolis ao redor.','Asse a 200 °C por 25 minutos (air fryer: 15 a 18 min).']},
+{n:'Picadinho de patinho com chuchu',v:'tigela',t:45,ap:['fogao','pressao+fogao'],i:{patinho:130,chuchu:100,cenoura:60,tomate:40},s:['Doure o patinho aos poucos em panela bem quente.','Junte cebola, alho e tomate e refogue.','Cubra com água e cozinhe até amaciar (15 min na pressão ou 40 min na panela).','Acrescente chuchu e cenoura em cubos e cozinhe mais 10 minutos.']},
+{n:'Sopa de lentilha com abóbora',v:'tigela',t:40,ap:['pressao+fogao','fogao'],i:{lentilha:60,abobora:120,cenoura:50,cebola:30},s:['Refogue cebola e alho no azeite.','Junte lentilha, abóbora e cenoura em cubos e cubra com água quente.','Cozinhe até amaciar (12 min na pressão ou 30 min na panela).','Acerte o sal e finalize com cheiro-verde.']},
+{n:'Salada de rúcula com frango desfiado',v:'saladeira',t:30,ap:['fogao','micro'],i:{frango:120,rucula:.3,tomate:80},s:['Cozinhe o frango em água com sal e louro (ou 8 min no micro-ondas, coberto).','Desfie e tempere com azeite, limão e sal.','Monte rúcula e tomate e coloque o frango por cima.']},
+{n:'Linguiça com batata e cebola',v:'prato',t:30,ap:['airfryer','forno'],i:{linguica:150,batata:180,cebola:40},s:['Corte as batatas em gomos e a cebola em pétalas.','Tempere com azeite, sal e páprica.','Asse tudo com a linguiça a 200 °C por 25 minutos (forno: 35 min), mexendo na metade.']},
+{n:'Creme de abóbora com carne moída',v:'tigela',t:40,ap:['fogao+liquid'],i:{abobora:200,carne:100,cebola:30},s:['Cozinhe a abóbora com cebola até desmanchar.','Bata no liquidificador com parte da água do cozimento.','Doure a carne moída com alho e sal.','Sirva o creme com a carne por cima.']},
+{n:'Frango ao molho de tomate com repolho',v:'prato',t:40,ap:['fogao'],i:{frango:150,tomate:100,repolho:.15,cebola:30},s:['Doure o frango em cubos.','Junte cebola e tomate e cozinhe até virar molho, uns 15 minutos.','Refogue o repolho fatiado com alho por 4 minutos.','Sirva tudo com arroz.']},
+{n:'Salada de beterraba, cenoura e ovos',v:'saladeira',t:20,ap:['micro','fogao'],i:{beterraba:120,cenoura:80,ovos:2,alface:.2},s:['Cozinhe beterraba e cenoura em cubos (8 min no micro-ondas com água e tampa).','Cozinhe os ovos por 10 minutos e corte em quartos.','Monte sobre a alface e tempere com azeite, vinagre e sal.']},
+{n:'Coxa e sobrecoxa com batata-doce',v:'refratario',t:50,ap:['forno','airfryer'],i:{sobrecoxa:220,batatadoce:180,cebola:30},s:['Tempere o frango com alho, limão, páprica e sal.','Corte a batata-doce em gomos e a cebola em pétalas.','Asse tudo junto a 200 °C por 40 minutos (air fryer: 25 min), virando na metade.']},
+{n:'Berinjela recheada com carne moída',v:'refratario',t:45,ap:['forno+fogao','airfryer+fogao'],i:{berinjela:200,carne:90,tomate:60,cebola:20},s:['Corte as berinjelas ao meio e retire parte da polpa.','Refogue a carne com cebola, tomate e a polpa picada.','Recheie as metades e asse a 200 °C por 25 minutos (air fryer: 15 min).']},
+{n:'Vaca atolada com mandioca',v:'tigela',t:60,ap:['pressao+fogao'],i:{patinho:120,mandioca:200,tomate:50,cebola:30,cheiro:.1},s:['Doure a carne na panela de pressão.','Junte cebola, alho e tomate e refogue.','Acrescente a mandioca em pedaços, cubra com água e cozinhe 20 minutos na pressão.','Finalize com cheiro-verde.']},
+{n:'Lombo assado com couve-flor gratinada',v:'refratario',t:60,ap:['forno'],i:{lombo:150,couveflor:.2,cebola:20},s:['Tempere o lombo com alho, sal e limão e deixe 30 minutos.','Asse coberto com papel-alumínio a 200 °C por 30 minutos e descubra para dourar.','Coloque a couve-flor em buquês ao lado com um pouco de queijo e gratine 10 minutos.']},
+{n:'Grão-de-bico com espinafre',v:'frigideira',t:35,ap:['pressao+fogao'],i:{grao:70,espinafre:.25,tomate:80,cebola:30},s:['Deixe o grão-de-bico de molho e cozinhe na pressão por 20 minutos.','Refogue cebola, alho e tomate até virar molho.','Junte o grão-de-bico e o espinafre e cozinhe 5 minutos.']},
+{n:'Frango refogado com quiabo',v:'frigideira',t:40,ap:['fogao'],i:{frango:130,quiabo:100,tomate:50,cebola:30},s:['Doure o quiabo em rodelas em fogo alto, sem tampa, para não babar, e reserve.','Doure o frango em cubos com cebola e alho.','Junte tomate e o quiabo e cozinhe 10 minutos.']},
+{n:'Arroz de forno com atum e legumes',v:'refratario',t:40,ap:['forno+fogao','airfryer+fogao'],i:{atum:.5,milho:.5,vagem:50,cenoura:50,ovos:1},s:['Cozinhe o arroz como de costume.','Misture o arroz pronto com atum, milho, vagem e cenoura picadas.','Coloque no refratário, cubra com ovos batidos e asse a 200 °C por 20 minutos.']},
+{n:'Ovos mexidos com vagem e cenoura',v:'frigideira',t:20,ap:['fogao','micro'],i:{ovos:2.5,vagem:60,cenoura:50},s:['Cozinhe vagem e cenoura picadas até ficarem macias (5 min no micro-ondas).','Refogue os legumes com azeite e alho.','Junte os ovos batidos e mexa em fogo baixo até firmar.']},
+{n:'Caldo verde',v:'tigela',t:40,ap:['fogao+liquid','pressao+liquid'],i:{batata:200,couve:.2,linguica:60,cebola:30},s:['Cozinhe as batatas com cebola até desmanchar.','Bata no liquidificador e volte para a panela.','Junte a linguiça dourada e a couve bem fininha e ferva 3 minutos.']},
+{n:'Pimentão recheado com carne',v:'refratario',t:45,ap:['forno+fogao','airfryer+fogao'],i:{pimentao:150,carne:100,tomate:40,cebola:20},s:['Corte a tampa dos pimentões e tire as sementes.','Refogue a carne com cebola e tomate.','Recheie e asse a 200 °C por 25 minutos (air fryer: 15 min).']},
+{n:'Salada de agrião com grão-de-bico e ovo',v:'saladeira',t:30,ap:['pressao+fogao'],i:{agriao:.3,grao:50,ovos:1,tomate:60},s:['Cozinhe o grão-de-bico na pressão por 20 minutos.','Cozinhe os ovos por 10 minutos.','Monte agrião, tomate, grão-de-bico e ovo e tempere com limão e azeite.']},
+{n:'Batata-doce com frango no micro-ondas',v:'prato',t:20,ap:['micro'],i:{batatadoce:200,frango:120,cheiro:.1},s:['Fure a batata-doce e cozinhe 8 minutos no micro-ondas, virando na metade.','Cozinhe o frango temperado em cubos, coberto, por 6 a 8 minutos, mexendo na metade.','Sirva com cheiro-verde e um fio de azeite.']},
+{n:'Tilápia no vapor com legumes',v:'prato',t:20,ap:['micro','fogao'],i:{tilapia:150,abobrinha:80,cenoura:60},s:['Coloque cenoura e abobrinha fatiadas num refratário com 2 colheres de água.','Ponha a tilápia temperada por cima e tampe.','Cozinhe 7 a 8 minutos no micro-ondas (ou no vapor na panela por 12 minutos).']},
+{n:'Refogado de acelga com frango',v:'frigideira',t:25,ap:['fogao'],i:{acelga:.2,frango:130,cebola:30},s:['Doure o frango em tiras com cebola e alho.','Junte a acelga fatiada e refogue 4 minutos.','Acerte o sal e finalize com shoyu, se quiser.']},
+{n:'Purê de mandioquinha com carne moída',v:'prato',t:35,ap:['fogao'],i:{mandioquinha:200,carne:110,cebola:30},s:['Cozinhe a mandioquinha até ficar bem macia e amasse com manteiga e sal.','Refogue a carne moída com cebola e alho.','Sirva o purê com a carne por cima.']}
+];
+const D=[
+{n:'Salada de frutas',v:'taca',t:15,ap:[''],f:{manga:.3,banana:80,mamao:80,uva:40,laranja:80},x:.4,e:'mel',s:['Pique as frutas em cubos pequenos.','Regue com o suco da laranja e um fio de mel.','Leve à geladeira por 30 minutos antes de servir.']},
+{n:'Banana assada com canela',v:'prato',t:20,ap:['airfryer','forno'],f:{banana:150},x:.3,e:'canela e açúcar',s:['Corte as bananas ao meio no sentido do comprimento.','Polvilhe açúcar e canela.','Asse a 180 °C por 10 minutos na air fryer (forno: 15 min).']},
+{n:'Mousse de maracujá',v:'taca',t:15,ap:['liquid'],f:{maracuja:80},x:3.2,e:'leite condensado e creme de leite',s:['Bata no liquidificador a polpa do maracujá, o leite condensado e o creme de leite.','Distribua em taças.','Leve à geladeira por pelo menos 3 horas.']},
+{n:'Sorvete de banana com cacau',v:'taca',t:10,ap:['liquid'],f:{banana:150},x:.6,e:'cacau em pó',s:['Congele bananas em rodelas por 4 horas.','Bata no liquidificador com o cacau até ficar cremoso.','Sirva na hora ou volte ao freezer por 1 hora.']},
+{n:'Abacaxi grelhado com canela',v:'prato',t:15,ap:['fogao','airfryer'],f:{abacaxi:.15},x:.2,e:'canela',s:['Corte o abacaxi em rodelas.','Grelhe na frigideira 3 minutos de cada lado (air fryer: 8 min a 200 °C).','Polvilhe canela e sirva morno.']},
+{n:'Maçã assada com aveia e mel',v:'prato',t:25,ap:['forno','airfryer','micro'],f:{maca:200},x:.8,e:'aveia e mel',s:['Tire o miolo das maçãs.','Recheie com aveia, mel e canela.','Asse a 180 °C por 20 minutos (micro-ondas: 4 min, coberto).']},
+{n:'Picolé de melancia',v:'picole',t:10,ap:['liquid'],f:{melancia:300},x:.2,e:'limão',s:['Bata a melancia sem sementes com suco de limão.','Coloque em forminhas de picolé.','Congele por 6 horas.']},
+{n:'Pudim de micro-ondas',v:'pudim',t:25,ap:['micro+liquid'],f:{},x:3.5,e:'leite condensado, leite, ovos e açúcar',s:['Faça a calda derretendo açúcar no micro-ondas e espalhe na forma.','Bata leite condensado, leite e ovos no liquidificador.','Cozinhe 10 a 12 minutos em potência média e gele por 4 horas.']},
+{n:'Bolo de caneca de banana',v:'caneca',t:10,ap:['micro'],f:{banana:100},x:1,e:'ovo, aveia e cacau',s:['Amasse a banana na caneca e misture um ovo, aveia e cacau.','Cozinhe 2 minutos no micro-ondas.','Espere 1 minuto antes de comer.']},
+{n:'Pêssego com iogurte e granola',v:'taca',t:5,ap:[''],f:{pessego:100},x:1.8,e:'iogurte e granola',s:['Corte o pêssego em fatias.','Monte em camadas com iogurte e granola.','Sirva gelado.']},
+{n:'Morango com chocolate',v:'taca',t:10,ap:['micro','fogao'],f:{morango:.3},x:2,e:'chocolate meio amargo',s:['Lave e seque bem os morangos.','Derreta o chocolate no micro-ondas de 30 em 30 segundos.','Mergulhe os morangos e deixe firmar na geladeira.']},
+{n:'Creme de manga',v:'taca',t:10,ap:['liquid'],f:{manga:.5},x:1.5,e:'iogurte natural',s:['Bata a polpa da manga com o iogurte.','Distribua em taças.','Gele por 1 hora.']}
+];
+const def={step:0,m:'sav',p:3,b:400,ing:['tomate','cebola','cenoura','batata','abobrinha','alface','brocolis','couve','frango','ovos','carne','feijao'],ap:['fogao','forno','airfryer','pressao','liquid'],vez:2,plan:null,tab:'pratos',ct:'leg',fr:['banana','manga','melancia'],ds:null,ret:false,flt:'',home:['arroz','sal','oleo'],ht:'pan',fav:[],chk:[],skip:[],cal:{},cm:null,cd:null,px:{},pe:false};
+let S=Object.assign({},def);
+try{const x=JSON.parse(localStorage.getItem('cardapio-v2'));if(x&&typeof x==='object')S=Object.assign({},def,x)}catch(e){}
+let onSave=null;const save=()=>{try{localStorage.setItem('cardapio-v2',JSON.stringify(S))}catch(e){}if(onSave)onSave()};
+if(S.tab==='semana')S.tab='cal';
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pr=k=>{const o=S.px&&S.px[S.m]&&S.px[S.m][k];return typeof o==='number'?o:I[k].p*M[S.m].f};
+const cost=(k,q)=>(I[k].u==='kg'?q/1000:q)*pr(k);
+const fits=x=>x.ap.some(o=>o.split('+').filter(Boolean).every(a=>S.ap.includes(a)));
+const rcost=r=>Object.entries(r.i).reduce((t,[k,q])=>t+cost(k,q*S.p),0);
+const dcost=d=>Object.entries(d.f).reduce((t,[k,q])=>t+cost(k,q*S.p),0)+d.x*S.p*M[S.m].f;
+const pl=(n,a,b)=>n+' '+(n>1?b:a);
+const qtxt=(k,q)=>{const u=I[k].u;if(u==='kg')return q>=1000?(q/1000).toFixed(1).replace('.',',')+' kg':Math.ceil(q/(q>200?50:10))*(q>200?50:10)+' g';
+ const n=Math.max(1,Math.ceil(q-1e-9));if(u==='maço')return pl(n,'maço','maços');const l=UL[k]||['unidade','unidades'];return pl(n,l[0],l[1])};
+const qfr=(k,q)=>{const u=I[k].u;if(u==='kg'||UL[k])return qtxt(k,q);const w=Math.max(.25,Math.round(q*4)/4),n=Math.floor(w),f={.25:'¼',.5:'½',.75:'¾'}[w-n]||'';
+ return ((n?n+(f?' e ':''):'')+f)+' '+(u==='maço'?(w>1?'maços':'maço'):(w>1?'unidades':'unidade'))};
+const ingTxt=(k,q)=>k==='ovos'?qtxt(k,q):qfr(k,q)+' de '+I[k].n.toLowerCase();
+const PAN={arroz:['Arroz',3],alho:['Alho',.8],oleo:['Óleo e azeite',1.4],sal:['Sal e temperos',.8]};
+const nameOf=k=>I[k]?I[k].n:PAN[k][0];
+const have=()=>new Set([...S.ing,...S.home.filter(k=>I[k])]);
+const cands=()=>{const hv=have();return R.map((r,id)=>({r,id})).filter(x=>fits(x.r)).map(x=>{const ks=Object.keys(x.r.i);const hit=ks.filter(k=>hv.has(k)).length;
+ return Object.assign(x,{hit,h:ks.filter(k=>S.home.includes(k)).length,ratio:hit/ks.length,miss:ks.filter(k=>!hv.has(k))})}).sort((a,b)=>b.ratio-a.ratio||b.h-a.h||b.hit-a.hit||rcost(a.r)-rcost(b.r))};
+const dcands=()=>D.map((d,id)=>({d,id})).filter(x=>fits(x.d));
+const main=document.getElementById('main'),next=document.getElementById('next'),back=document.getElementById('back');
+document.getElementById('logo').innerHTML=sv('0 0 44 34',`<path d="M10 24a8 8 0 0 1 3-15 9 9 0 0 1 18 0 8 8 0 0 1 3 15v6H10z" fill="#fff" ${sw}/><path d="M10 25h24M17 25v5M27 25v5" ${sw}/>`);
+const titles=['Mercado','Pessoas','Orçamento','Ingredientes','Em casa','Eletrodomésticos','Resumo','Cardápio'];
+const house=()=>sv('0 0 64 64',`<path d="M10 30L32 12l22 18v24H10z" fill="#fff" ${sw}/><path d="M6 32L32 10l26 22" fill="none" ${sw}/><rect x="26" y="38" width="12" height="16" rx="2" fill="#e8553e" ${sw}/><rect x="15" y="34" width="8" height="8" rx="1" fill="#bfe3f0" ${sw}/><rect x="41" y="34" width="8" height="8" rx="1" fill="#bfe3f0" ${sw}/>`);
+function vHome(){const groups=[['pan','Despensa'],['leg','Legumes'],['ver','Verduras'],['pro','Proteínas'],['fru','Frutas']];
+ const keysOf=g=>g==='pan'?Object.keys(PAN):Object.keys(I).filter(k=>I[k].cat===g);const ks=keysOf(S.ht);
+ return `<h1>O que você já tem em casa?</h1><p class="lead">O que você marcar aqui sai da lista de compras e do gasto da semana. Receitas que usam esses itens aparecem primeiro.</p>
+ <div class="flt">${groups.map(([k,n])=>{const t=keysOf(k).filter(x=>S.home.includes(x)).length;return `<button class="chip plain" type="button" data-ht="${k}" aria-pressed="${S.ht===k}">${n}${t?' · '+t:''}</button>`}).join('')}</div>
+ <div class="row">${ks.map(k=>`<button class="chip${PAN[k]?' plain':''}" type="button" data-h="${k}" aria-pressed="${S.home.includes(k)}">${PAN[k]?'':`<i style="background:${I[k].c}"></i>`}${nameOf(k)}</button>`).join('')}</div>
+ <p class="note">${S.home.length?pl(S.home.length,'item','itens')+' em casa: '+S.home.map(k=>nameOf(k).toLowerCase()).join(', ')+'.':'Nada marcado ainda. Se não tiver nada, é só seguir.'} O app considera que a quantidade que você tem dá para a semana.</p>`}
+const TAGS={rapido:'Rápido',eco:'Econômico',leve:'Leve',marmita:'Rende marmita'};
+const HEAVY=['carne','linguica','lombo','sobrecoxa','patinho'],MAR=[1,3,5,6,9,10,12,14,16,18,20,26];
+const tagsOf=(r,id)=>{const t=[];if(r.t<=25)t.push('rapido');if(rcost(r)/S.p<=5.5)t.push('eco');
+ if(!Object.keys(r.i).some(k=>HEAVY.includes(k)))t.push('leve');if(MAR.includes(id))t.push('marmita');return t};
+const shop=c=>sv('0 0 64 64',`<path d="M8 26h48v30H8z" fill="#fff" ${sw}/><path d="M6 14h52l-4 14H10z" fill="${c}" ${sw}/><path d="M19 14l-2 14M32 14v14M45 14l2 14" ${sw}/><rect x="14" y="36" width="14" height="20" rx="2" fill="#ffd27a" ${sw}/><rect x="34" y="36" width="16" height="11" rx="2" fill="#bfe3f0" ${sw}/><circle cx="40" cy="22" r="0"/>`);
+const plate=()=>sv('0 0 50 40',`<ellipse cx="25" cy="24" rx="22" ry="11" fill="#fff" ${sw}/><ellipse cx="25" cy="23" rx="14" ry="6" fill="#ffd27a"/><path d="M5 9v8M8 9v8M5 17h3M45 8v20" ${sw}/>`);
+
+function vStore(){return `<h1>Onde você vai comprar esta semana?</h1><p class="lead">O custo de cada prato é calculado com a média de preços do mercado escolhido.</p>`+
+ Object.entries(M).map(([k,m],i)=>`<button class="opt" type="button" data-m="${k}" aria-pressed="${S.m===k}"><span class="ic">${shop(i?'#3f9a5a':'#e8553e')}</span><span><b>${m.n}</b><span>Campinas · ${m.d}</span></span></button>`).join('')+
+ `<p class="note">Preços de exemplo, estimados para Campinas. Ainda não vêm direto dos sites dos mercados.</p>`}
+function vPeople(){return `<h1>Quantas pessoas vão comer?</h1><p class="lead">As receitas e a lista de compras se ajustam a esse número.</p>
+ <div class="stepper"><button type="button" data-p="-1" aria-label="Menos uma pessoa">−</button><span class="big" aria-live="polite">${S.p}</span><button type="button" data-p="1" aria-label="Mais uma pessoa">+</button></div>
+ <div class="plates">${Array.from({length:S.p},()=>`<i>${plate()}</i>`).join('')}</div>`}
+function vBudget(){const sug=Math.round(S.p*105/10)*10;return `<h1>Quanto você quer gastar na semana?</h1><p class="lead">No final, o app mostra se o cardápio cabe no bolso.</p>
+ <div class="money" id="money">${brl(S.b)}</div><input type="range" id="rng" min="50" max="1500" step="10" value="${S.b}" aria-label="Valor semanal">
+ <div class="row" style="justify-content:center;margin-top:8px">${[200,300,400,500,700].map(v=>`<button class="chip plain" type="button" data-b="${v}" aria-pressed="${S.b===v}">R$ ${v}</button>`).join('')}</div>
+ <p class="note" style="text-align:center">Uma referência para ${pl(S.p,'pessoa','pessoas')} cozinhando em casa, com frutas: cerca de R$ ${sug} por semana.</p>`}
+function vIng(){const ks=Object.keys(I).filter(k=>I[k].cat===S.ct);const n=ks.filter(k=>S.ing.includes(k)).length;const all=n===ks.length;
+ return `<h1>O que não pode faltar?</h1><p class="lead">Marque os indispensáveis. Arroz, alho, óleo e sal já entram como despensa.</p>
+ <div class="tabs" role="tablist">${['leg','ver','pro'].map(c=>{const t=Object.keys(I).filter(k=>I[k].cat===c&&S.ing.includes(k)).length;return `<button type="button" role="tab" data-ct="${c}" aria-selected="${S.ct===c}">${CAT[c]} · ${t}</button>`}).join('')}</div>
+ <div class="grpbar"><span>${n} de ${ks.length} marcados</span><button class="link" type="button" data-all="${all?0:1}">${all?'Limpar':'Marcar todos'}</button></div>
+ <div class="row">${ks.map(k=>`<button class="chip" type="button" data-i="${k}" aria-pressed="${S.ing.includes(k)}"><i style="background:${I[k].c}"></i>${I[k].n}</button>`).join('')}</div>
+ ${S.ing.some(k=>I[k].cat==='pro')?'':`<div class="warn">Sem nenhuma proteína marcada, o cardápio sugere as que estão mais em conta.</div>`}`}
+function vAp(){return `<h1>Com o que você vai cozinhar?</h1><p class="lead">Só entram receitas e sobremesas que dá pra fazer com o que você tem.</p><div class="grid2">`+
+ Object.entries(AP).map(([k,a])=>`<button class="ap" type="button" data-a="${k}" aria-pressed="${S.ap.includes(k)}"><div class="ic">${apIcon(k)}</div><b>${a[0]}</b><span>${a[1]}</span></button>`).join('')+`</div>`+
+ (S.ap.length?'':`<div class="warn">Escolha pelo menos um eletrodoméstico.</div>`)}
+function vSummary(){const c=cands(),dc=dcands(),T=calc(c,dc);const ing=S.ing.map(k=>I[k].n);
+ const row=(n,lbl,val,ic)=>`<button class="srow" type="button" data-go="${n}"><span class="ic">${ic}</span><span><small>${lbl}</small><strong>${val}</strong></span><span class="ed">Editar</span></button>`;
+ return `<h1>Confere se está tudo certo</h1><p class="lead">Toque em qualquer item para mudar. Depois de editar, você volta direto pra cá.</p>`+
+ row(0,'Mercado',M[S.m].n+' · Campinas',shop(S.m==='sav'?'#e8553e':'#3f9a5a'))+
+ row(1,'Pessoas',pl(S.p,'pessoa','pessoas')+' por refeição',plate())+
+ row(2,'Orçamento',brl(S.b)+' por semana',sv('0 0 64 64',`<rect x="8" y="18" width="48" height="32" rx="6" fill="#7fc89a" ${sw}/><circle cx="32" cy="34" r="8" fill="#fff" ${sw}/><path d="M32 30v8" ${sw}/>`))+
+ row(3,'Ingredientes · '+S.ing.length,ing.length?ing.slice(0,5).join(', ')+(ing.length>5?' e mais '+(ing.length-5):''):'Nenhum marcado',fruit('manga'))+
+ row(4,'Já tenho em casa · '+S.home.length,S.home.length?S.home.slice(0,5).map(nameOf).join(', ')+(S.home.length>5?' e mais '+(S.home.length-5):''):'Nada marcado',house())+
+ row(5,'Eletrodomésticos · '+S.ap.length,S.ap.map(a=>AP[a][0]).join(', ')||'Nenhum',apIcon(S.ap[0]||'fogao'))+
+ `<div class="preview"><b>${c.length} receitas e ${dc.length} sobremesas</b>dá pra fazer com isso. Um cardápio inicial de 4 pratos fica em torno de ${brl(T.total)}${T.total>S.b?', acima do seu orçamento':', dentro do seu orçamento'}.${T.saved>.005?` O que você tem em casa economiza ${brl(T.saved)}.`:''}</div>`}
+function calc(c,dc){if(!S.plan||S.plan.some(id=>!c.find(x=>x.id===id)))S.plan=c.slice(0,4).map(x=>x.id);
+ if(!S.ds||S.ds.some(id=>!dc.find(x=>x.id===id)))S.ds=dc.slice(0,2).map(x=>x.id);
+ const aP={},aF={};S.plan.forEach(id=>{for(const[k,q]of Object.entries(R[id].i))aP[k]=(aP[k]||0)+q*S.p*S.vez});
+ S.fr.forEach(k=>aF[k]=(aF[k]||0)+FS[k][1]*S.p);S.ds.forEach(id=>{for(const[k,q]of Object.entries(D[id].f))aF[k]=(aF[k]||0)+q*S.p});
+ const sum=(a,hm)=>Object.entries(a).reduce((t,[k,q])=>t+(S.home.includes(k)===hm?cost(k,q):0),0);const extra=S.ds.reduce((t,id)=>t+D[id].x*S.p*M[S.m].f,0);
+ const ps=hm=>Object.entries(PAN).reduce((t,[k,v])=>t+(S.home.includes(k)===hm?v[1]:0),0)*S.p*M[S.m].f;
+ const tp=sum(aP,false),tf=sum(aF,false)+extra,pan=ps(false),saved=sum(aP,true)+sum(aF,true)+ps(true);return{aP,aF,extra,tp,tf,pan,saved,total:tp+tf+pan}}
+const colsOf=o=>{const ks=Object.keys(o.i||o.f);return ks.length?ks.map(k=>I[k].c):['#f2c46b']};
+function card(x,isD){const o=isD?x.d:x.r,on=isD?S.ds.includes(x.id):S.plan.includes(x.id);
+ const aps=[...new Set(o.ap.find(a=>a.split('+').filter(Boolean).every(b=>S.ap.includes(b))).split('+').filter(Boolean))];
+ const ingl=Object.entries(isD?o.f:o.i).map(([k,q])=>`<li>${ingTxt(k,q*S.p)}${S.home.includes(k)?' <b>(tem em casa)</b>':''}</li>`).join('')+`<li>${isD?'Mais: '+o.e:'Arroz, alho, azeite e sal a gosto'}</li>`;
+ const fav=!isD&&S.fav.includes(x.id);const tags=isD?[]:tagsOf(o,x.id);
+ return `<article class="rc${on?' in':''}"><div class="rh"><div class="th">${dish(o.v,colsOf(o))}</div><div><h4>${o.n}</h4><div class="meta">${o.t} min · <b>${brl((isD?dcost(o):rcost(o))/S.p)} por pessoa</b> · ${brl(isD?dcost(o):rcost(o))} ${isD?'a receita':'a refeição'}</div>
+ ${isD?'':`<div class="tags">${x.h?'<span class="tag t-casa">Usa o que você tem</span>':''}${tags.map(t=>`<span class="tag t-${t}">${TAGS[t]}</span>`).join('')}</div>`}
+ ${aps.length?`<div class="aps">${aps.map(a=>`<i title="${AP[a][0]}">${apIcon(a)}</i>`).join('')}</div>`:''}</div>
+ ${isD?'':`<button class="fav" type="button" data-fav="${x.id}" aria-pressed="${fav}" aria-label="${fav?'Tirar dos favoritos':'Favoritar'}">${fav?'♥':'♡'}</button>`}</div>
+ <div class="acts"><button class="tog" type="button" data-${isD?'d':'r'}="${x.id}" aria-pressed="${on}">${on?'✓ No cardápio':'+ Adicionar'}</button>
+ ${on&&!isD?`<button class="tog" type="button" data-sw="${x.id}">↻ Trocar</button>`:''}<button class="tog" type="button" data-cook="${isD?'d':'r'}${x.id}">Modo cozinhar</button></div>
+ ${!isD&&x.miss.length?`<div class="miss">Fora da sua lista: ${x.miss.map(k=>I[k].n.toLowerCase()).join(', ')}</div>`:''}
+ <details><summary>Ver receita para ${pl(S.p,'pessoa','pessoas')}</summary><ul>${ingl}</ul><ol>${o.s.map(s=>`<li>${s}</li>`).join('')}</ol></details></article>`}
+function shopping(T){const all={};for(const a of[T.aP,T.aF])for(const k in a)all[k]=(all[k]||0)+a[k];const f=M[S.m].f;
+ const rows=[];['leg','ver','pro','fru'].forEach(cat=>Object.keys(all).filter(k=>I[k].cat===cat&&!S.home.includes(k)).forEach(k=>rows.push({k,g:CAT[cat],n:I[k].n,q:qtxt(k,all[k]),v:cost(k,all[k]),c:I[k].c})));
+ Object.keys(PAN).filter(k=>!S.home.includes(k)).forEach(k=>rows.push({k,g:'Despensa',n:PAN[k][0],q:'',v:PAN[k][1]*S.p*f}));
+ if(T.extra)rows.push({k:'extra',g:'Despensa',n:'Para as sobremesas',q:[...new Set(S.ds.map(id=>D[id].e))].join('; '),v:T.extra});
+ const home=Object.keys(all).filter(k=>S.home.includes(k)).map(k=>({n:I[k].n,c:I[k].c,v:cost(k,all[k])})).concat(Object.keys(PAN).filter(k=>S.home.includes(k)).map(k=>({n:PAN[k][0],v:PAN[k][1]*S.p*f})));
+ const done=rows.filter(r=>S.chk.includes(r.k)),todo=rows.filter(r=>!S.chk.includes(r.k));const left=todo.reduce((t,r)=>t+r.v,0);
+ const ck=r=>{const on=S.chk.includes(r.k);return `<button class="ck" type="button" data-ck="${r.k}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span><span class="nm">${r.c?`<span class="dot" style="background:${r.c}"></span>`:''}${r.n} ${r.q?`<em>${r.q}</em>`:''}</span><b>${brl(r.v)}</b></button>`};
+ let h=`<div class="prog"><span>${done.length} de ${rows.length} no carrinho · falta ${brl(left)}</span>${done.length?'<button class="link" type="button" data-ckclr="1">Desmarcar</button>':''}</div>
+ <div class="meter" style="margin-top:0"><i class="a" style="width:${rows.length?(done.length/rows.length*100).toFixed(0):0}%"></i></div><div class="list">`;
+ let g='';todo.forEach(r=>{if(r.g!==g){g=r.g;h+=`<h5>${g}</h5>`}h+=ck(r)});
+ if(!todo.length)h+=`<h5>Tudo no carrinho. Boas compras!</h5>`;
+ if(done.length)h+=`<h5>No carrinho</h5>`+done.map(ck).join('');
+ h+=`<div class="li tot"><span>Total estimado</span><b>${brl(rows.reduce((t,r)=>t+r.v,0))}</b></div></div>`;
+ if(home.length)h+=`<div class="list"><h5>Já tem em casa · economia de ${brl(T.saved)}</h5>${home.map(r=>`<div class="li"><span>${r.c?`<span class="dot" style="background:${r.c}"></span>`:''}${r.n}</span><em>${brl(r.v)}</em></div>`).join('')}</div>`;
+ h+=`<button class="copy" id="copy" type="button">Copiar lista de compras</button><button class="copy" style="margin-top:8px;border-color:var(--line);color:var(--ink)" type="button" data-pe="1">Editar preços com valores reais</button><p class="note">Valores de exemplo, proporcionais ao que as receitas usam. No mercado as embalagens são inteiras, então o gasto real pode ser um pouco maior.</p>`;
+ main.dataset.list=`Lista de compras · ${M[S.m].n}\n`+rows.map(r=>`- ${r.n}${r.q?': '+r.q:''}`).join('\n')+`\nTotal estimado: ${brl(rows.reduce((t,r)=>t+r.v,0))}`;return h}
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],WDL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const SL={al:['Almoço','#f6c445'],ja:['Jantar','#7a5ab8'],fr:['Fruta','#e8553e'],ds:['Sobremesa','#f08aa0']};
+const pad=n=>String(n).padStart(2,'0');const dkey=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const todayKey=()=>{const t=new Date();return dkey(t.getFullYear(),t.getMonth(),t.getDate())};
+const pkey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+let pick=null,syncOk=false;
+function weekSlots(){const q=[];for(let r=0;r<S.vez;r++)S.plan.forEach(id=>q.push(id));const sl=[];let prev=null;
+ for(let i=0;i<14;i++){const jan=i%2===1;let it=null;
+  if(!jan&&prev&&prev.jan&&!prev.left&&MAR.includes(prev.id)){const j=q.indexOf(prev.id);if(j>=0){q.splice(j,1);it={id:prev.id,left:true}}}
+  if(!it&&q.length){let j=q.findIndex(id=>!prev||id!==prev.id);if(j<0)j=0;it={id:q.splice(j,1)[0],left:false}}
+  if(it)it.jan=jan;sl.push(it);prev=it}return sl}
+function fillWeek(){const dt=pkey(S.cd),dow=(dt.getDay()+6)%7;const sl=weekSlots();
+ for(let i=0;i<7;i++){const d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-dow+i),k=dkey(d.getFullYear(),d.getMonth(),d.getDate());const e=S.cal[k]||{};
+  if(e.al==null&&sl[2*i])e.al=sl[2*i].id;if(e.ja==null&&sl[2*i+1])e.ja=sl[2*i+1].id;
+  if(!(e.fr&&e.fr.length)&&S.fr.length)e.fr=[S.fr[i%S.fr.length]];
+  S.ds.forEach((id,j)=>{if(i===Math.floor((j+1)*7/(S.ds.length+1))&&e.ds==null)e.ds=id});
+  if(Object.keys(e).length)S.cal[k]=e}}
+function slotHtml(key,e){const lb=`<span class="lb"><i style="background:${SL[key][1]}"></i>${SL[key][0]}</span>`;let body='',acts='';
+ if((key==='al'||key==='ja')&&e[key]!=null){const r=R[e[key]];body=`<span class="th">${dish(r.v,colsOf(r))}</span><span>${lb}<span class="nm">${r.n}</span></span>`;
+  acts=`<button class="mini pri" type="button" data-cook="r${e[key]}">Cozinhar</button><button class="mini" type="button" data-pk="${key}">Trocar</button><button class="mini" type="button" data-clr="${key}" aria-label="Tirar">✕</button>`}
+ else if(key==='ds'&&e.ds!=null){const d=D[e.ds];body=`<span class="th">${dish(d.v,colsOf(d))}</span><span>${lb}<span class="nm">${d.n}</span></span>`;
+  acts=`<button class="mini pri" type="button" data-cook="d${e.ds}">Fazer</button><button class="mini" type="button" data-clr="ds" aria-label="Tirar">✕</button>`}
+ else if(key==='fr'&&e.fr&&e.fr.length){body=`<span class="th fth">${e.fr.slice(0,3).map(f=>`<i>${fruit(f)}</i>`).join('')}</span><span>${lb}<span class="nm">${e.fr.map(f=>I[f].n).join(', ')}</span></span>`;
+  acts=`<button class="mini" type="button" data-pk="fr">Mudar</button>`}
+ else{body=`<span class="th empty"></span><span>${lb}<span class="nm" style="color:var(--mut)">Nada escolhido</span></span>`;acts=`<button class="mini pri" type="button" data-pk="${key}">Escolher</button>`}
+ return `<div class="slot">${body}<span class="sa">${acts}</span></div>`+(pick===key?picker(key,e):'')}
+function picker(key,e){let h=`<div class="picker"><div class="grpbar" style="margin:0"><b style="color:var(--ink)">Escolha ${key==='fr'?'as frutas':key==='ds'?'a sobremesa':'o '+SL[key][0].toLowerCase()}</b><button class="link" type="button" data-pk="x">${key==='fr'?'Pronto':'Fechar'}</button></div>`;
+ if(key==='al'||key==='ja'){const c=cands();const row=x=>`<button class="pk" type="button" data-set="r:${x.id}"><span class="th">${dish(x.r.v,colsOf(x.r))}</span><span>${x.r.n}<br><small style="color:var(--mut)">${x.r.t} min · ${brl(rcost(x.r)/S.p)} por pessoa</small></span></button>`;
+  const inP=c.filter(x=>S.plan.includes(x.id)),out=c.filter(x=>!S.plan.includes(x.id));
+  h+=(inP.length?`<h5>Do seu cardápio</h5>${inP.map(row).join('')}`:'')+`<h5>Outras receitas (entram no cardápio)</h5>${out.map(row).join('')}`}
+ else if(key==='fr')h+=`<div class="grid3" style="margin-top:8px">${Object.keys(FS).sort((a,b)=>FS[b][2]-FS[a][2]).map(k=>`<button class="fr" type="button" data-set="f:${k}" aria-pressed="${!!(e.fr&&e.fr.includes(k))}"><div class="ic">${fruit(k)}</div><b>${I[k].n}</b></button>`).join('')}</div>`;
+ else{const dc=dcands();h+=dc.length?dc.map(x=>`<button class="pk" type="button" data-set="d:${x.id}"><span class="th">${dish(x.d.v,colsOf(x.d))}</span><span>${x.d.n}<br><small style="color:var(--mut)">${x.d.t} min</small></span></button>`).join(''):'<p class="note">Nenhuma sobremesa com seus eletrodomésticos.</p>'}
+ return h+'</div>'}
+function vCal(){if(!S.cd)S.cd=todayKey();const[y,m]=(S.cm||S.cd.slice(0,7)).split('-').map(Number),mi=m-1;
+ const first=new Date(y,mi,1).getDay(),nd=new Date(y,mi+1,0).getDate(),tk=todayKey();const y0=Math.min(2024,y-1),y1=Math.max(2035,y+1);
+ let h=`<div class="calnav"><button type="button" data-cm="-1" aria-label="Mês anterior">‹</button>
+ <select id="selm" aria-label="Mês">${MES.map((n,i)=>`<option value="${i}"${i===mi?' selected':''}>${n}</option>`).join('')}</select>
+ <select id="sely" aria-label="Ano">${Array.from({length:y1-y0+1},(_,i)=>y0+i).map(v=>`<option value="${v}"${v===y?' selected':''}>${v}</option>`).join('')}</select>
+ <button type="button" data-cm="1" aria-label="Próximo mês">›</button></div>
+ <div class="cal">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${'<div class="d out"></div>'.repeat(first)}`;
+ for(let d=1;d<=nd;d++){const k=dkey(y,mi,d),e=S.cal[k]||{};const has={al:e.al!=null,ja:e.ja!=null,fr:!!(e.fr&&e.fr.length),ds:e.ds!=null};
+  h+=`<button class="d${k===tk?' today':''}" type="button" data-day="${k}" aria-pressed="${k===S.cd}" aria-label="${d} de ${MES[mi]}"><span>${d}</span><span class="dots">${Object.keys(SL).filter(s=>has[s]).map(s=>`<i style="background:${SL[s][1]}"></i>`).join('')}</span></button>`}
+ h+=`</div><div class="legend" style="margin-top:8px">${Object.values(SL).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
+ const dt=pkey(S.cd),e=S.cal[S.cd]||{};
+ h+=`<div class="daypanel"><h4>${WDL[dt.getDay()][0].toUpperCase()+WDL[dt.getDay()].slice(1)}, ${dt.getDate()} de ${MES[dt.getMonth()].toLowerCase()}${S.cd===tk?' · hoje':''}</h4>
+ ${['al','ja','fr','ds'].map(s=>slotHtml(s,e)).join('')}
+ <div class="calacts"><button class="mini pri" type="button" data-fill="1">Preencher a semana com o cardápio</button>${Object.keys(e).length?'<button class="mini" type="button" data-clrday="1">Limpar o dia</button>':''}${S.cd!==tk?'<button class="mini" type="button" data-today="1">Ir para hoje</button>':''}</div></div>
+ <p class="note">"Preencher a semana" coloca os pratos do cardápio de segunda a domingo da semana deste dia, só nos horários vazios. Pratos que rendem marmita no jantar viram o almoço do dia seguinte. ${syncOk?'Tudo fica salvo na sua conta e aparece em qualquer aparelho.':'Por enquanto, o calendário fica salvo só neste aparelho.'}</p>`;
+ return h}
+function calClick(d){
+ if(d.cm){const[y,m]=(S.cm||S.cd.slice(0,7)).split('-').map(Number);const t=new Date(y,m-1+ +d.cm,1);S.cm=`${t.getFullYear()}-${pad(t.getMonth()+1)}`;return true}
+ if(d.day){S.cd=d.day;pick=null;return true}
+ if(d.today){S.cd=todayKey();S.cm=S.cd.slice(0,7);pick=null;return true}
+ if(d.pk){pick=d.pk==='x'||pick===d.pk?null:d.pk;return true}
+ if(d.set){const[t,v]=d.set.split(':');const e=S.cal[S.cd]||(S.cal[S.cd]={});
+  if(t==='r'){e[pick]=+v;if(!S.plan.includes(+v))S.plan=S.plan.concat(+v);pick=null}
+  else if(t==='f'){e.fr=tg(e.fr||[],v);if(!S.fr.includes(v))S.fr=S.fr.concat(v)}
+  else{e.ds=+v;if(!S.ds.includes(+v))S.ds=S.ds.concat(+v);pick=null}return true}
+ if(d.clr){const e=S.cal[S.cd];if(e){delete e[d.clr];if(!Object.keys(e).length)delete S.cal[S.cd]}return true}
+ if(d.clrday){delete S.cal[S.cd];pick=null;return true}
+ if(d.fill){fillWeek();return true}
+ return false}
+function prices(){const ks=[...new Set(Object.keys(I).filter(k=>I[k].cat!=='fru'||S.fr.includes(k)))];const own=(S.px[S.m]||{});
+ return `<div class="grpbar"><b style="color:var(--ink)">Preços do ${M[S.m].n}</b><button class="link" type="button" data-pe="0">Pronto</button></div>
+ <p class="note" style="margin-top:0">Digite o preço que você viu na gôndola, no site ou no encarte. O app guarda e usa nas contas. Os sem marcação continuam estimados.</p>
+ <div class="list">${['leg','ver','pro','fru'].map(cat=>{const l=ks.filter(k=>I[k].cat===cat);return l.length?`<h5>${CAT[cat]}</h5>`+l.map(k=>`<div class="li"><span><span class="dot" style="background:${I[k].c}"></span>${I[k].n}<br><small class="${own[k]!=null?'own':'est'}">${own[k]!=null?'seu preço':'estimado'}</small></span>
+ <label class="pl">R$ <input class="pin" inputmode="decimal" data-px="${k}" value="${pr(k).toFixed(2).replace('.',',')}" aria-label="Preço de ${I[k].n}"> <small>/${I[k].u==='un'?(UL[k]?UL[k][0]:'un'):I[k].u}</small></label></div>`).join(''):''}).join('')}</div>`}
+let lastTotal=null;
+function vResult(){const c=cands(),dc=dcands(),T=calc(c,dc);const pct=v=>(v/Math.max(S.b,T.total)*100).toFixed(1)+'%';const left=S.b-T.total;
+ const dl=lastTotal==null?0:T.total-lastTotal;lastTotal=T.total;
+ let h=`<h1>Seu cardápio da semana</h1><div class="sum"><span>${M[S.m].n}</span><span>${pl(S.p,'pessoa','pessoas')}</span><span>${brl(S.b)} na semana</span></div>
+ <div class="budget"><div class="bt"><b>${brl(T.total)}${Math.abs(dl)>.005?`<span class="delta ${dl>0?'up':'down'}">${dl>0?'+':'−'}${brl(Math.abs(dl))}</span>`:''}</b><span>de ${brl(S.b)}</span></div>
+ <div class="meter${left<0?' over':''}"><i class="a" style="width:${pct(T.tp)}"></i><i class="b" style="width:${pct(T.tf)}"></i><i class="c" style="width:${pct(T.pan)}"></i></div>
+ <div class="legend"><span><i style="background:var(--leaf)"></i>Pratos ${brl(T.tp)}</span><span><i style="background:var(--but)"></i>Frutas e doces ${brl(T.tf)}</span><span><i style="background:#c9a68c"></i>Despensa ${brl(T.pan)}</span></div>
+ <div style="font-size:14px">${left>=0?`Sobram <b>${brl(left)}</b> para café da manhã e extras.`:`Passa <b>${brl(-left)}</b> do orçamento. Tire um prato ou troque por receitas com ovos, feijão ou frango.`}${T.saved>.005?`<br>Você economiza <b>${brl(T.saved)}</b> com o que já tem em casa.`:''}</div></div>
+ <div class="tabs t4" role="tablist">${[['pratos','Pratos'],['cal','Calendário'],['frutas','Frutas e doces'],['compras','Compras']].map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('')}</div>`;
+ if(S.tab==='pratos'){h+=`<button class="surp" type="button" data-surp="1">Surpreenda-me: montar outro cardápio</button>
+  <div class="vez"><span>Cada prato aparece na semana</span><div><button type="button" data-v="-1" aria-label="Menos vezes">−</button><output>${S.vez}×</output><button type="button" data-v="1" aria-label="Mais vezes">+</button></div></div>`;
+  if(c.length<4)h+=`<div class="warn">Com esses eletrodomésticos só ${c.length===1?'cabe 1 receita':'cabem '+c.length+' receitas'}. Volte e marque mais um.</div>`;
+  const hv=have(),used=new Set(S.plan.flatMap(id=>Object.keys(R[id].i)));const un=[...hv].filter(k=>I[k]&&I[k].cat!=='fru'&&!used.has(k));
+  if(un.length){const sg=[];un.forEach(k=>{const x=c.find(y=>!S.plan.includes(y.id)&&y.r.i[k]!==undefined&&!sg.some(s=>s.id===y.id));if(x&&sg.length<3)sg.push({id:x.id,n:x.r.n,k})});
+   h+=`<div class="warn"><b>Ingredientes sobrando:</b> ${un.map(k=>I[k].n.toLowerCase()).join(', ')}. Estão na sua lista ou em casa, mas nenhum prato do cardápio usa.
+   ${sg.length?`<div class="sug">${sg.map(s=>`<button type="button" data-r="${s.id}">+ ${s.n} <em>usa ${I[s.k].n.toLowerCase()}</em></button>`).join('')}</div>`:''}</div>`}
+  const cnt=t=>c.filter(x=>tagsOf(x.r,x.id).includes(t)).length;const ok=x=>!S.flt||(S.flt==='fav'?S.fav.includes(x.id):tagsOf(x.r,x.id).includes(S.flt));const lst=c.filter(ok);
+  h+=`<div class="flt">${[['','Todas',c.length],['fav','♥ Favoritas',c.filter(x=>S.fav.includes(x.id)).length],...Object.entries(TAGS).map(([k,n])=>[k,n,cnt(k)])].map(([k,n,q])=>`<button class="chip plain" type="button" data-flt="${k||'*'}" aria-pressed="${(S.flt||'')===k}">${n} · ${q}</button>`).join('')}</div>
+  <div class="grpbar"><span>${S.plan.length} no cardápio · mostrando ${lst.length}</span></div>`+(lst.length?lst.map(x=>card(x,0)).join(''):`<div class="warn">${S.flt==='fav'?'Nenhuma favorita ainda. Toque no coração de uma receita para guardar.':'Nenhuma receita com essa etiqueta. Tente outro filtro.'}</div>`)}
+ else if(S.tab==='cal')h+=vCal();
+ else if(S.tab==='frutas'){const ep=Object.keys(FS).filter(k=>FS[k][2]).map(k=>I[k].n.split(' ')[0].toLowerCase());
+  h+=`<h3>Frutas da semana</h3><p class="lead" style="margin-bottom:12px">Em dezembro estão na época: ${ep.slice(0,-1).join(', ')} e ${ep.at(-1)}. Costumam estar mais doces e mais baratas.</p>
+  <div class="grid3">${Object.keys(FS).sort((a,b)=>FS[b][2]-FS[a][2]).map(k=>`<button class="fr" type="button" data-f="${k}" aria-pressed="${S.fr.includes(k)}">${FS[k][2]?'<span class="ep">época</span>':''}<div class="ic">${fruit(k)}</div><b>${I[k].n}</b><span>${S.home.includes(k)?'tem em casa':qtxt(k,FS[k][1]*S.p)}</span></button>`).join('')}</div>
+  <h3>Sobremesas</h3><div class="grpbar"><span>Cada sobremesa é feita uma vez na semana</span></div>`+(dc.length?dc.map(x=>card(x,1)).join(''):'<div class="warn">Nenhuma sobremesa com esses eletrodomésticos.</div>')}
+ else h+=S.pe?prices():shopping(T);
+ return h}
+const views=[vStore,vPeople,vBudget,vIng,vHome,vAp,vSummary,vResult];
+let popSel=null;
+function render(anim){const st=main.scrollTop;main.innerHTML=`<div class="${anim?'view':''}">${views[S.step]()}</div>`;
+ document.getElementById('stepn').textContent=`Passo ${S.step+1} de 8 · ${titles[S.step]}`;
+ document.getElementById('bar').innerHTML=titles.map((t,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('');
+ back.style.visibility=S.step?'visible':'hidden';
+ next.textContent=S.step===7?'Recomeçar':S.step===6?'Ver cardápio':S.ret?'Voltar ao resumo':'Próximo';
+ next.disabled=S.step===5&&!S.ap.length;main.scrollTop=anim?0:st;
+ if(popSel){const el=main.querySelector(popSel);if(el)el.classList.add('pop');popSel=null}save()}
+const go=n=>{S.step=Math.max(0,Math.min(7,n));render(true)};
+next.addEventListener('click',()=>{if(S.step===7){S.step=0;S.tab='pratos';S.ret=false;render(true)}else if(S.ret&&S.step<6){S.ret=false;go(6)}else go(S.step+1)});
+back.addEventListener('click',()=>{S.ret=false;go(S.step-1)});
+const tg=(a,v)=>a.includes(v)?a.filter(x=>x!==v):a.concat(v);
+function surprise(){const c=cands(),T=calc(c,dcands());const room=S.b-T.tf-T.pan;const n=Math.min(4,c.length);let best=null,bc=Infinity;
+ for(let t=0;t<60;t++){const sh=c.slice().sort(()=>Math.random()-.5).slice(0,n);const v=sh.reduce((s,x)=>s+rcost(x.r)*S.vez,0);
+  const same=best&&sh.every(x=>S.plan.includes(x.id));if(same)continue;if(v<=room){best=sh;break}if(v<bc){best=sh;bc=v}}
+ if(best)S.plan=best.map(x=>x.id)}
+function swap(id){const c=cands();S.skip=(S.skip||[]).concat(id);let pool=c.filter(x=>!S.plan.includes(x.id)&&!S.skip.includes(x.id));
+ if(!pool.length){S.skip=[id];pool=c.filter(x=>!S.plan.includes(x.id)&&x.id!==id)}if(!pool.length)return;
+ const pr=Object.keys(R[id].i).find(k=>I[k].cat==='pro');const pick=pool.find(x=>pr&&x.r.i[pr]!==undefined)||pool[0];
+ S.plan=S.plan.map(p=>p===id?pick.id:p);popSel=`[data-r="${pick.id}"]`}
+main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cook){openCook(d.cook);return}
+ if(S.step===7&&S.tab==='cal'&&calClick(d)){render();return}
+ if(d.pe){S.pe=d.pe==='1';render(true);return}
+ if(d.m)S.m=d.m;else if(d.p)S.p=Math.max(1,Math.min(10,S.p+ +d.p));else if(d.b)S.b=+d.b;
+ else if(d.ct)S.ct=d.ct;else if(d.i){S.ing=tg(S.ing,d.i);S.plan=null}
+ else if(d.all){const ks=Object.keys(I).filter(k=>I[k].cat===S.ct);S.ing=S.ing.filter(k=>!ks.includes(k)).concat(d.all==='1'?ks:[]);S.plan=null}
+ else if(d.ht)S.ht=d.ht;else if(d.h){S.home=tg(S.home,d.h);S.plan=null;popSel=`[data-h="${d.h}"]`}
+ else if(d.a){S.ap=tg(S.ap,d.a);S.plan=null;S.ds=null}else if(d.v)S.vez=Math.max(1,Math.min(4,S.vez+ +d.v));
+ else if(d.r){S.plan=tg(S.plan,+d.r);popSel=`[data-r="${d.r}"]`}else if(d.d){S.ds=tg(S.ds,+d.d);popSel=`[data-d="${d.d}"]`}
+ else if(d.f){S.fr=tg(S.fr,d.f);popSel=`[data-f="${d.f}"]`}
+ else if(d.sw)swap(+d.sw);else if(d.fav){S.fav=tg(S.fav,+d.fav);popSel=`[data-fav="${d.fav}"]`}
+ else if(d.surp)surprise();else if(d.ck){S.chk=tg(S.chk,d.ck)}else if(d.ckclr)S.chk=[];
+ else if(d.tab){S.tab=d.tab;render(true);return}
+ else if(d.go){S.ret=true;go(+d.go);return}
+ else if(d.flt)S.flt=d.flt==='*'?'':d.flt;
+ else if(b.id==='copy'){const t=main.dataset.list||'';Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{b.textContent='Lista copiada ✓'},()=>{b.textContent='Não deu para copiar aqui'});return}
+ else return;render()});
+main.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='selm'||t.id==='sely'){const m=+document.getElementById('selm').value,y=+document.getElementById('sely').value;S.cm=`${y}-${pad(m+1)}`;render();return}
+ if(t.dataset&&t.dataset.px){const k=t.dataset.px,v=parseFloat(String(t.value).replace(/[^\d,.]/g,'').replace(',','.'));S.px[S.m]=S.px[S.m]||{};
+  if(isFinite(v)&&v>0)S.px[S.m][k]=Math.round(v*100)/100;else delete S.px[S.m][k];render()}});
+main.addEventListener('input',e=>{if(e.target.id==='rng'){S.b=+e.target.value;document.getElementById('money').textContent=brl(S.b);
+ main.querySelectorAll('[data-b]').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.b===S.b));save()}});
+// modo cozinhar
+const ckEl=document.getElementById('cook');let cook=null;const tm={left:0,total:0,iv:null};
+const secsOf=t=>{const m=t.match(/(\d+)(?:\s*a\s*\d+)?\s*(segundos|min|minutos?|horas?)/);if(!m)return 0;const n=+m[1];return m[2][0]==='s'?n:m[2][0]==='h'?n*3600:n*60};
+const mmss=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const stopT=()=>{clearInterval(tm.iv);tm.iv=null};
+function openCook(code){cook={d:code[0]==='d',id:+code.slice(1),s:0};stopT();tm.left=0;drawCook()}
+function drawCook(){if(!cook){ckEl.innerHTML='';ckEl.hidden=true;return}ckEl.hidden=false;const o=cook.d?D[cook.id]:R[cook.id],n=o.s.length,s=cook.s;
+ const txt=s?o.s[s-1]:'',secs=s?secsOf(txt):0;if(!tm.iv&&!tm.left)tm.total=secs;
+ const ing=Object.entries(cook.d?o.f:o.i).map(([k,q])=>`<li>${ingTxt(k,q*S.p)}</li>`).join('')+`<li>${cook.d?o.e:'Arroz, alho, azeite e sal'}</li>`;
+ ckEl.innerHTML=`<header><b style="font:700 18px/1.2 'Baloo 2',sans-serif">${o.n}</b><button class="x" type="button" data-ca="close">Fechar</button></header>
+ <div class="body"><div class="cdots">${Array.from({length:n+1},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>
+ ${s?`<div class="sn">Passo ${s} de ${n}</div><p class="st">${txt}</p>`:`<div class="pic">${dish(o.v,colsOf(o))}</div><div class="sn">Antes de começar · para ${pl(S.p,'pessoa','pessoas')}</div><p class="st" style="font-size:18px">Separe os ingredientes:</p><ul class="cing">${ing}</ul>`}
+ ${secs?`<div class="timer"><div class="t${tm.left===0&&tm.done?' done':''}" id="tt">${tm.done?'Pronto!':mmss(tm.left||secs)}</div>
+ ${tm.iv?'<button type="button" data-ca="pause">Pausar</button>':`<button class="go" type="button" data-ca="start">${tm.left&&tm.left<secs?'Continuar':'Iniciar timer de '+mmss(secs)}</button>`}${tm.left||tm.done?'<button type="button" data-ca="reset">Zerar</button>':''}</div>`:''}</div>
+ <footer><button id="cprev" type="button" data-ca="prev" ${s?'':'style="visibility:hidden"'}>Voltar</button><button id="cnext" type="button" data-ca="next">${s===n?'Terminei!':s?'Próximo passo':'Começar'}</button></footer>`}
+ckEl.addEventListener('click',e=>{const b=e.target.closest('[data-ca]');if(!b)return;const a=b.dataset.ca;
+ if(a==='close'){stopT();cook=null}
+ else if(a==='prev'||a==='next'){const o=cook.d?D[cook.id]:R[cook.id];if(a==='next'&&cook.s===o.s.length){stopT();cook=null}else{cook.s+=a==='next'?1:-1;stopT();tm.left=0;tm.done=false}}
+ else if(a==='start'){if(!tm.left)tm.left=tm.total;tm.done=false;tm.iv=setInterval(()=>{tm.left--;const el=document.getElementById('tt');
+  if(tm.left<=0){stopT();tm.left=0;tm.done=true;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}drawCook();return}if(el)el.textContent=mmss(tm.left)},1000)}
+ else if(a==='pause')stopT();else if(a==='reset'){stopT();tm.left=0;tm.done=false}
+ drawCook()});
+document.getElementById('calbtn').addEventListener('click',()=>{S.step=7;S.tab='cal';S.ret=false;cook=null;drawCook();render(true)});
+render(false);
+// salvar na conta (banco de dados do app), com cópia neste aparelho
+{let ref=null,busy=false,again=false,tm2=null;
+ const push=async()=>{if(!ref)return;if(busy){again=true;return}busy=true;try{await ref.set({s:JSON.stringify(S),v:3})}catch(e){}busy=false;if(again){again=false;push()}};
+ (async()=>{try{if(typeof claude==='undefined'||!claude.use)return;const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;
+  const id=await u.id();if(!id)return;ref=db.collection('data/users/'+id).doc('estado');const sn=await ref.get();
+  if(sn.exists){const x=JSON.parse(String(sn.data().s||'{}'));if(x&&typeof x==='object'){const keep={step:S.step,tab:S.tab};S=Object.assign({},def,x,keep)}}
+  syncOk=true;onSave=()=>{clearTimeout(tm2);tm2=setTimeout(push,800)};if(!sn.exists)push();render(false)}catch(e){}})()}
+}
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+</script>
+</body>
+</html>
