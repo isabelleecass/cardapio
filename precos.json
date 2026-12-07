@@ -1,30 +1,26 @@
 {
- "atualizado": "2026-12-03T12:30:00.386Z",
+ "atualizado": "2026-12-07T10:30:30.447Z",
  "sav": {
   "loja": "Loja 44 · Campinas",
   "itens": {
-   "cenoura": {
-    "p": 3.99,
-    "n": "Cenoura 800g"
-   },
    "batata": {
-    "p": 5.99,
+    "p": 4.98,
     "n": "Batata Primeira 1,4kg"
    },
    "tomate": {
     "p": 15.95,
-    "n": "Tomate Italiano 1,5kg"
+    "n": "Tomate Longa Vida 1,5kg"
    },
    "cebola": {
     "p": 9.98,
     "n": "Cebola Nacional 800g"
    },
    "chuchu": {
-    "p": 2.65,
+    "p": 4.99,
     "n": "Chuchu 1,4kg"
    },
    "beterraba": {
-    "p": 5.45,
+    "p": 4.99,
     "n": "Beterraba 1Kg"
    },
    "berinjela": {
@@ -32,8 +28,8 @@
     "n": "Berinjela Irmãos Pimenta Bandeja 700g"
    },
    "pimentao": {
-    "p": 19.43,
-    "n": "Pimentão Verde Bandeja 300g"
+    "p": 27.83,
+    "n": "Pimentão Amarelo Bandeja 300g"
    },
    "mandioca": {
     "p": 13.07,
@@ -43,20 +39,16 @@
     "p": 27.86,
     "n": "Vagem Bandeja 500g"
    },
-   "quiabo": {
-    "p": 14.5,
-    "n": "Quiabo Irmãos Pimenta Bandeja 300g"
-   },
    "mandioquinha": {
-    "p": 22.4,
+    "p": 22.35,
     "n": "Mandioquinha Bandeja 400g"
    },
    "alface": {
-    "p": 3.96,
+    "p": 5.95,
     "n": "Alface Crespa JFC maço"
    },
    "couve": {
-    "p": 3.96,
+    "p": 5.95,
     "n": "Couve Manteiga JFC maço"
    },
    "espinafre": {
@@ -64,7 +56,7 @@
     "n": "Espinafre JFC maço"
    },
    "rucula": {
-    "p": 4.16,
+    "p": 5.9,
     "n": "Rúcula Hidropônica JFC maço"
    },
    "repolho": {
@@ -75,8 +67,16 @@
     "p": 5.99,
     "n": "Agrião Hidropônico JFC maço"
    },
+   "acelga": {
+    "p": 5.99,
+    "n": "Acelga Unidade"
+   },
+   "cheiro": {
+    "p": 5.99,
+    "n": "Cheiro Verde JFC maço"
+   },
    "frango": {
-    "p": 19.7,
+    "p": 24.9,
     "n": "Filé de peito bandeja Seara 1kg"
    },
    "sobrecoxa": {
@@ -84,20 +84,16 @@
     "n": "Coxa e Sobrecoxa de Frango Desossada Seara 1kg"
    },
    "carne": {
-    "p": 29.8,
-    "n": "Carne Bovina Moída Swift Comobo 500g Tubete"
+    "p": 56.5,
+    "n": "Carne Bovina Coxão Mole Moída Bandeja 500g"
    },
    "patinho": {
     "p": 58.9,
     "n": "Patinho Bife 500g Bandeja"
    },
-   "ovos": {
-    "p": 0.63,
-    "n": "Ovo Branco Mantiqueira Com 30 Gde Pvc"
-   },
    "linguica": {
-    "p": 18.9,
-    "n": "Linguiça Toscana Perdigão Na Brasa 500g"
+    "p": 23,
+    "n": "Linguiça Toscana Churrasco Seara 600g"
    },
    "tilapia": {
     "p": 63.17,
@@ -112,23 +108,23 @@
     "n": "Feijão Carioca Serrazul 1KG"
    },
    "lentilha": {
-    "p": 24.75,
+    "p": 24.87,
     "n": "Lentilha Siamar 400g"
    },
    "grao": {
-    "p": 23.7,
+    "p": 21.9,
     "n": "Grão de Bico Camil - 500g"
    },
    "banana": {
-    "p": 9.45,
-    "n": "Banana Prata 1,5kg"
+    "p": 16.24,
+    "n": "Banana Prata Org Solo Vivo 800g"
    },
    "abacaxi": {
-    "p": 8.9,
+    "p": 8.95,
     "n": "Abacaxi Pérola Grande Unidade"
    },
    "melancia": {
-    "p": 3.45,
+    "p": 2.75,
     "n": "Melancia Comum Peça 14kg"
    },
    "uva": {
@@ -136,15 +132,15 @@
     "n": "Uva Niagara Cumbuca 1kg"
    },
    "mamao": {
-    "p": 7.95,
+    "p": 7.78,
     "n": "Mamão Formosa 1,500kg"
    },
    "pessego": {
-    "p": 8.98,
+    "p": 8.9,
     "n": "Pêssego Nacional 600g"
    },
    "maca": {
-    "p": 8.98,
+    "p": 9.95,
     "n": "Maçã Gala 1,2kg"
    },
    "laranja": {
@@ -156,8 +152,8 @@
     "n": "Melão Amarelo 2,200Kg"
    },
    "ameixa": {
-    "p": 16.9,
-    "n": "Ameixa Importada Kg"
+    "p": 14.9,
+    "n": "Ameixa Nacional 600g"
    }
   }
  },
