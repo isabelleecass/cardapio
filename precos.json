@@ -1,18 +1,18 @@
 {
- "atualizado": "2026-12-07T10:30:30.447Z",
+ "atualizado": "2026-12-14T11:03:05.579Z",
  "sav": {
   "loja": "Loja 44 · Campinas",
   "itens": {
+   "cenoura": {
+    "p": 3.95,
+    "n": "Cenoura 800g"
+   },
    "batata": {
-    "p": 4.98,
+    "p": 7.98,
     "n": "Batata Primeira 1,4kg"
    },
-   "tomate": {
-    "p": 15.95,
-    "n": "Tomate Longa Vida 1,5kg"
-   },
    "cebola": {
-    "p": 9.98,
+    "p": 8.9,
     "n": "Cebola Nacional 800g"
    },
    "chuchu": {
@@ -20,7 +20,7 @@
     "n": "Chuchu 1,4kg"
    },
    "beterraba": {
-    "p": 4.99,
+    "p": 4.25,
     "n": "Beterraba 1Kg"
    },
    "berinjela": {
@@ -28,8 +28,8 @@
     "n": "Berinjela Irmãos Pimenta Bandeja 700g"
    },
    "pimentao": {
-    "p": 27.83,
-    "n": "Pimentão Amarelo Bandeja 300g"
+    "p": 27.37,
+    "n": "Pimentão Verde I Pimenta 400g Bandeja"
    },
    "mandioca": {
     "p": 13.07,
@@ -38,6 +38,10 @@
    "vagem": {
     "p": 27.86,
     "n": "Vagem Bandeja 500g"
+   },
+   "quiabo": {
+    "p": 16.63,
+    "n": "Quiabo Irmãos Pimenta Bandeja 300g"
    },
    "mandioquinha": {
     "p": 22.35,
@@ -67,13 +71,9 @@
     "p": 5.99,
     "n": "Agrião Hidropônico JFC maço"
    },
-   "acelga": {
-    "p": 5.99,
-    "n": "Acelga Unidade"
-   },
    "cheiro": {
-    "p": 5.99,
-    "n": "Cheiro Verde JFC maço"
+    "p": 5.85,
+    "n": "Cheiro Verde Campo Alegre 80g"
    },
    "frango": {
     "p": 24.9,
@@ -84,40 +84,48 @@
     "n": "Coxa e Sobrecoxa de Frango Desossada Seara 1kg"
    },
    "carne": {
-    "p": 56.5,
+    "p": 57.38,
     "n": "Carne Bovina Coxão Mole Moída Bandeja 500g"
    },
    "patinho": {
     "p": 58.9,
     "n": "Patinho Bife 500g Bandeja"
    },
+   "ovos": {
+    "p": 0.63,
+    "n": "Ovo Branco Mantiqueira Com 30 Gde Pvc"
+   },
    "linguica": {
     "p": 23,
     "n": "Linguiça Toscana Churrasco Seara 600g"
    },
    "tilapia": {
-    "p": 63.17,
+    "p": 53.17,
     "n": "Filé de tilápia Seara Pescados 600g"
    },
    "atum": {
-    "p": 12.27,
+    "p": 11.27,
     "n": "Atum Sólido Óleo Falani 170g"
    },
    "feijao": {
-    "p": 4.96,
-    "n": "Feijão Carioca Serrazul 1KG"
+    "p": 6.99,
+    "n": "Feijão Carioca Panela Cheia 1Kg"
    },
    "lentilha": {
-    "p": 24.87,
-    "n": "Lentilha Siamar 400g"
+    "p": 19.88,
+    "n": "Lentilha Yoki 400g"
    },
    "grao": {
-    "p": 21.9,
+    "p": 19.9,
     "n": "Grão de Bico Camil - 500g"
    },
    "banana": {
-    "p": 16.24,
-    "n": "Banana Prata Org Solo Vivo 800g"
+    "p": 9.45,
+    "n": "Banana Prata 1,5kg"
+   },
+   "manga": {
+    "p": 2.49,
+    "n": "Manga Palmer - 1.5 Kg"
    },
    "abacaxi": {
     "p": 8.95,
@@ -128,11 +136,11 @@
     "n": "Melancia Comum Peça 14kg"
    },
    "uva": {
-    "p": 18.9,
-    "n": "Uva Niagara Cumbuca 1kg"
+    "p": 23.8,
+    "n": "Uva Niagara Cumbuca 500g"
    },
    "mamao": {
-    "p": 7.78,
+    "p": 7.95,
     "n": "Mamão Formosa 1,500kg"
    },
    "pessego": {
@@ -148,12 +156,16 @@
     "n": "Laranja Pera 3kg Pacote"
    },
    "melao": {
-    "p": 4.49,
+    "p": 6.98,
     "n": "Melão Amarelo 2,200Kg"
    },
    "ameixa": {
-    "p": 14.9,
-    "n": "Ameixa Nacional 600g"
+    "p": 24.9,
+    "n": "Ameixa Importada Kg"
+   },
+   "morango": {
+    "p": 8.95,
+    "n": "Morango 200g Bandeja"
    }
   }
  },
